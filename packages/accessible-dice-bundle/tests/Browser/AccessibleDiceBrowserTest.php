@@ -87,6 +87,7 @@ final class AccessibleDiceBrowserTest extends TestCase
 
         $page = (string) file_get_contents($root.'/index.html');
         file_put_contents($root.'/silent.html', str_replace('<head>', '<head><script>delete window.speechSynthesis</script>', $page));
+        file_put_contents($root.'/strict.html', str_replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="style-src \'self\'">', $page));
         file_put_contents($root.'/bare.html', preg_replace('{<script.*</script>}s', '', $page));
 
         self::$server = new WebServerManager($root, self::HOST, self::PORT);
@@ -241,6 +242,15 @@ final class AccessibleDiceBrowserTest extends TestCase
 
         self::assertFalse($this->read($browser, 'document.querySelector(".tilttek-accessible-dice__speak").checkVisibility()'));
         self::assertTrue($this->read($browser, 'document.querySelector("output").checkVisibility()'));
+    }
+
+    public function testTheColourOfAFaceShowsUnderAStrictContentSecurityPolicy(): void
+    {
+        $colour = 'getComputedStyle(document.querySelector(".tilttek-accessible-dice__shape--square")).backgroundColor';
+        $browser = $this->open('strict');
+
+        self::assertSame('rgb(51, 102, 153)', $this->read($browser, $colour));
+        self::assertSame('24px', $this->read($browser, str_replace('backgroundColor', 'inlineSize', $colour)));
     }
 
     public function testTheRollMovesOnlyWithoutAReducedMotion(): void

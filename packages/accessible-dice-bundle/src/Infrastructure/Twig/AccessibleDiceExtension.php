@@ -38,7 +38,7 @@ final readonly class AccessibleDiceExtension
     public const string ID_PREFIX = 'tilttek-accessible-dice-';
 
     /** The sentences the Stimulus controller announces a roll of a dice tower with, their placeholders kept. */
-    public const array SENTENCES = ['with_dice' => 'roll.with_dice', 'without_dice' => 'roll.without_dice', 'total' => 'roll.total', 'gave' => 'roll.gave', 'nothing' => 'roll.nothing', 'dropped' => 'roll.dropped', 'by' => 'roll.by'];
+    public const array SENTENCES = ['with_dice' => 'roll.with_dice', 'without_dice' => 'roll.without_dice', 'many' => 'roll.many', 'partial' => 'roll.partial', 'total' => 'roll.total', 'gave' => 'roll.gave', 'nothing' => 'roll.nothing', 'dropped' => 'roll.dropped', 'by' => 'roll.by'];
 
     public function __construct(
         private AccessibleDice $dice,

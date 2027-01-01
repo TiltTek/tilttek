@@ -31,7 +31,7 @@ final class AccessibleDiceExtensionTest extends TestCase
         self::assertSame([], $view['choices'][0]['faces']);
         self::assertSame(['id' => 'heads', 'label' => 'Heads', 'description' => 'Heads: a circle, worth 1', 'value' => 1, 'shape' => 'circle', 'color' => null, 'image' => null], $view['choices'][1]['faces'][0]);
         self::assertSame(['heads' => 'Heads', 'tails' => 'Tails'], $view['labels']['coin']);
-        self::assertSame(['with_dice' => '%expression%: %dice%. %outcome%.', 'without_dice' => '%expression%: %outcome%.', 'total' => 'Total %total%', 'gave' => 'Result: %text%', 'nothing' => 'No result', 'dropped' => '%die% not counted', 'by' => '%name% rolled. %roll%'], $view['sentences']);
+        self::assertSame(['with_dice' => '%expression%: %dice%. %outcome%.', 'without_dice' => '%expression%: %outcome%.', 'many' => '%expression%: %count% dice. %outcome%.', 'partial' => '%expression%: %outcome%. Too many dice to list.', 'total' => 'Total %total%', 'gave' => 'Result: %text%', 'nothing' => 'No result', 'dropped' => '%die% not counted', 'by' => '%name% rolled. %roll%'], $view['sentences']);
     }
 
     public function testTheFormAnsweredWithARoll(): void

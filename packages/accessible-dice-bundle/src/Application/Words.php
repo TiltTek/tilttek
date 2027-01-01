@@ -32,6 +32,8 @@ final readonly class Words
         'shape.blank' => 'a blank face',
         'roll.with_dice' => '%expression%: %dice%. %outcome%.',
         'roll.without_dice' => '%expression%: %outcome%.',
+        'roll.many' => '%expression%: %count% dice. %outcome%.',
+        'roll.partial' => '%expression%: %outcome%. Too many dice to list.',
         'roll.total' => 'Total %total%',
         'roll.gave' => 'Result: %text%',
         'roll.nothing' => 'No result',

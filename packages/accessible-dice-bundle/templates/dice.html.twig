@@ -38,9 +38,10 @@
         <summary>{{ 'form.faces'|trans({'%die%': choice.label}, domain, dice.locale) }}</summary>
         <ul id="{{ id }}-faces-{{ choice.name }}">
             {%- for face in choice.faces %}
-            <li class="tilttek-accessible-dice__face"{% if face.color is not null %} style="--tilttek-accessible-dice-face-color: {{ face.color }}"{% endif %}>
+            <li class="tilttek-accessible-dice__face">
                 {%- if face.image is not null %}<img src="{{ face.image }}" alt="">{% endif -%}
-                {%- if face.shape is not null %}<span class="tilttek-accessible-dice__shape tilttek-accessible-dice__shape--{{ face.shape }}" aria-hidden="true"></span>{% endif -%}
+                {#- An attribute of SVG gives the colour: a strict `style-src` refuses a `style` attribute. -#}
+                {%- if face.shape is not null %}<svg class="tilttek-accessible-dice__shape tilttek-accessible-dice__shape--{{ face.shape }}"{% if face.color is not null and 'blank' != face.shape %} color="{{ face.color }}"{% endif %} aria-hidden="true"></svg>{% endif -%}
                 <span>{{ face.description }}</span>
             </li>
             {%- endfor %}

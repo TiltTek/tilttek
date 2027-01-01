@@ -15,6 +15,11 @@ The next version is 0.2.0-alpha.
 - `accessible_dice()` takes `texts`, the words of the lists to translate in a live roll, and `FaceDescriber::texts()`
   gives the table.
 
+### Changed
+
+- Past 20 dice, the announcement of an instruction gives how many there are and the total, without naming each:
+  `100d6: 100 dice. Total 350.` A roll of the tower whose detail was cut says that its dice are too many to list.
+
 ### Fixed
 
 - Rolls that fall together are all announced, in order: only the last one was, and the others were never heard nor
@@ -33,6 +38,9 @@ The next version is 0.2.0-alpha.
 - The box that reads the results aloud is not shown by a browser that cannot speak: ticking it did nothing.
 - A roll that gives a text says it in the language of the page as it falls: the translation key, `gem.ruby`, was said
   until the page was loaded again. A face the form does not name takes its name from the tower.
+- The colours of the faces show under a content security policy that refuses inline styles: the colour is an attribute
+  of the shape, now an `svg` element, in place of a `style` attribute.
+- A name or a text that holds a placeholder, such as `%roll%`, is said as it is in a live roll: it repeated the result.
 
 ## 0.1.10-alpha - 2026-12-29
 

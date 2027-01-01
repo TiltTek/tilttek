@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_MODIFIER, announcement, announcementOf, count, expression, fill, viewOf } from '../../assets/src/lib/dice.js';
+import { MAX_MODIFIER, MOST_NAMED, announcement, announcementOf, count, expression, fill, viewOf } from '../../assets/src/lib/dice.js';
 
 const sentences = {
     with_dice: '%expression%: %dice%. %outcome%.',
     without_dice: '%expression%: %outcome%.',
+    many: '%expression%: %count% dice. %outcome%.',
+    partial: '%expression%: %outcome%. Too many dice to list.',
     total: 'Total %total%',
     gave: 'Result: %text%',
     nothing: 'No result',
@@ -39,6 +41,7 @@ test('the expression of a choice, as the server writes it', () => {
 test('a sentence with its placeholders replaced', () => {
     assert.equal(fill('Total %total%', { '%total%': 8 }), 'Total 8');
     assert.equal(fill('%a% and %a%, %b%', { '%a%': 'x' }), 'x and x, %b%');
+    assert.equal(fill('%name% rolled. %roll%', { '%name%': '%roll%', '%roll%': '$& 8' }), '%roll% rolled. $& 8');
     assert.equal(fill(undefined, { '%a%': 'x' }), '');
 });
 
@@ -83,9 +86,9 @@ test('an entry the tower pushes, its faces named by the labels of the page', () 
     assert.deepEqual(viewOf(entry, labels, 'Brom'), {
         name: 'Brom',
         results: [
-            { expression: '2d{coin}', total: 1, text: '1', dice: [{ label: 'Pile', kept: true }, { label: '0', kept: false }] },
-            { expression: '1L[a,b]', total: null, text: 'a, 2', dice: [] },
-            { expression: '', total: null, text: '', dice: [{ label: '5', kept: false }] },
+            { expression: '2d{coin}', total: 1, text: '1', dice: [{ label: 'Pile', kept: true }, { label: '0', kept: false }], count: 2, partial: false },
+            { expression: '1L[a,b]', total: null, text: 'a, 2', dice: [], count: 0, partial: false },
+            { expression: '', total: null, text: '', dice: [{ label: '5', kept: false }], count: 1, partial: false },
         ],
     });
     assert.deepEqual(viewOf(null), { name: null, results: [] });
@@ -133,6 +136,23 @@ test('a face the page does not name takes its name from the view of the tower', 
     assert.deepEqual(said([star, coin], names.slice(1)), ['0', '2', 'Pile']);
     assert.deepEqual(said([star], [null, {}]), ['0', '2']);
     assert.deepEqual(said([star], 'none'), ['0', '2']);
+});
+
+test('of many dice, how many and the total', () => {
+    const roll = (number, extra = {}) => ({ expression: `${number}d1`, total: number, sets: [{ dice: Array(number).fill({ value: 1, kept: true }) }], ...extra });
+    const said = (...results) => announcementOf({ entry: { results } }, sentences);
+
+    assert.equal(MOST_NAMED, 20);
+    assert.equal(said(roll(20)), `20d1: ${Array(20).fill('1').join(', ')}. Total 20.`);
+    assert.equal(said(roll(21), roll(1)), '21d1: 21 dice. Total 21. 1d1: 1. Total 1.');
+    assert.equal(said(roll(500, { expression: '501d1', total: 501, partial: true })), '501d1: Total 501. Too many dice to list.');
+
+    const group = roll(20);
+    group.sets.push({ totals: true, dice: [{ value: 20, kept: true }] });
+    assert.equal(said(group).startsWith('20d1: 1, 1, '), true);
+
+    const view = { results: [{ expression: '21d1', total: 21, dice: Array(21).fill({ label: '1', kept: true }) }] };
+    assert.equal(announcementOf({ view }, sentences), '21d1: 21 dice. Total 21.');
 });
 
 test('the detail of a tower event: its entry, else its view, else its text', () => {

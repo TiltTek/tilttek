@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94b269dd6c9a24359a7c014c5dc9aa1bf04a9d71c0f9cb86e247e4a1bdd28061 -->
+<!-- phil-dev source-sha256=a1c7b286217b1915e427bd39b175e9650deac2304852181600a650d9795ea0cb -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -15,9 +15,10 @@ sans ce qu'elles apportent.
 ## Styles
 
 La feuille de style, `assets/styles/accessible-dice.css`, règle la taille des cibles par
-`--tilttek-accessible-dice-target`, 3rem par défaut, et la couleur d'une face par
-`--tilttek-accessible-dice-face-color`. Désactivez-la dans le `controllers.json` de l'application pour styler vous-même
-les classes, et laissez caché ce qui a l'attribut `hidden` :
+`--tilttek-accessible-dice-target`, 3rem par défaut. La forme d'une face prend sa couleur de son attribut `color`,
+qu'une politique de sécurité du contenu stricte permet ; réglez `--tilttek-accessible-dice-face-color` pour en donner
+une autre. Désactivez-la dans le `controllers.json` de l'application pour styler vous-même les classes, et laissez caché
+ce qui a l'attribut `hidden` :
 
 | Classe | Élément |
 |---|---|

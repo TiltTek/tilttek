@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d6b86f59288c3b36d9e848641c79bb0a67cc967b7cfdfd8dd635e2fede58be5 -->
+<!-- phil-dev source-sha256=91a239a206380ccd09bbaf4e4360590ee70e26388c198238f402cde796e00ac2 -->
 # Le formulaire
 
 ```twig
@@ -53,6 +53,10 @@ La phrase nomme chaque dé — la face d'un dé personnalisé par son libellé �
 ou ce que le jet a donné : `Aelis rolled. 2d6+1: 4, 3. Total 8.` Le formulaire annonce le `result` qu'on lui donne ;
 `accessible_dice_announcement(result, name)` donne la même phrase ailleurs, et `RollAnnouncer` en PHP.
 Un nombre négatif prend le signe moins, U+2212, comme sur une ligne.
+
+Au-delà de 20 dés, une instruction donne leur nombre au lieu de chacun : `100d6 : 100 dés. Total 350.` Des faces sans
+valeur ne font pas de total : ce qu'elles ont donné est toujours dit, une fois. Un jet en direct dont la tour a coupé le
+détail dit son total, puis que ses dés sont trop nombreux pour les énumérer.
 
 ## Le jet sur une ligne
 

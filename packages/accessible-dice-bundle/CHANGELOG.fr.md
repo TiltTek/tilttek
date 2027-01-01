@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0794397c2d797b0b12ad2218eceaf1d4eba84f9aaf43aef04e020c08cb59e95d -->
+<!-- phil-dev source-sha256=4e609388205dfdfad20f9dcca17264b81b7b50572563aa1e55b044b23465e1eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.0-alpha.
 
 - `accessible_dice()` prend `texts`, les mots des listes à traduire dans un jet en direct, et `FaceDescriber::texts()`
   en donne la table.
+
+### Modifié
+
+- Au-delà de 20 dés, l'annonce d'une instruction donne leur nombre et le total, sans nommer chaque dé : `100d6 : 100
+  dés. Total 350.` Un jet de la tour dont le détail est coupé dit que ses dés sont trop nombreux pour les énumérer.
 
 ### Corrigé
 
@@ -37,6 +42,10 @@ La prochaine version est la 0.2.0-alpha.
   faisait rien.
 - Un jet qui donne un texte le dit dans la langue de la page dès qu'il tombe : la clé de traduction, `gem.ruby`, était
   dite jusqu'au rechargement. Une face que le formulaire ne nomme pas prend le nom que lui donne la tour.
+- Les couleurs des faces se voient sous une politique de sécurité du contenu qui refuse les styles en ligne : la couleur
+  est un attribut de la forme, désormais un élément `svg`, au lieu d'un attribut `style`.
+- Un nom ou un texte qui contient un paramètre, tel que `%roll%`, est dit tel quel dans un jet en direct : il répétait
+  le résultat.
 
 ## 0.1.10-alpha - 2026-12-29
 

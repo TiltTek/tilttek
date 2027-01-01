@@ -6,22 +6,28 @@ namespace Tilttek\AccessibleDiceBundle\Application;
 
 use Tilttek\Dice\Custom\Face;
 use Tilttek\Dice\Expression\Constant;
+use Tilttek\Dice\Expression\Group;
 use Tilttek\Dice\Expression\Negation;
 use Tilttek\Dice\Expression\Node;
 use Tilttek\Dice\Expression\Operation;
 use Tilttek\Dice\Expression\Operator;
 use Tilttek\Dice\Notation\NotationWriter;
+use Tilttek\Dice\Result\DiceResult;
+use Tilttek\Dice\Result\ExpressionResult;
 use Tilttek\Dice\Result\Outputs;
 use Tilttek\Dice\Result\PoolResult;
 use Tilttek\Dice\Result\RolledDie;
 
 /**
  * A roll in the sentence a screen reader announces: for each instruction, its expression, every die by the label of
- * its face or its value — a die that did not count said so —, then its total or what it gave; the roller's name first
- * when the page gives one.
+ * its face or its value — a die that did not count said so —, or how many there are past `MOST_NAMED`, then its total or
+ * what it gave; the roller's name first when the page gives one.
  */
 final readonly class RollAnnouncer
 {
+    /** The most dice an instruction names one by one: of more, a screen reader hears how many, then the total. */
+    public const int MOST_NAMED = 20;
+
     public function __construct(
         private Words $words = new Words(),
     ) {
@@ -29,26 +35,7 @@ final readonly class RollAnnouncer
 
     public function announce(PoolResult $result, ?string $name = null, ?string $locale = null): string
     {
-        $writer = new NotationWriter();
-        $lines = [];
-
-        foreach ($result->results as $instruction) {
-            $dice = [];
-
-            foreach ($instruction->result->sets() as $set) {
-                foreach ($set->dice as $die) {
-                    $dice[] = $this->die($die, $locale);
-                }
-            }
-
-            $expression = $writer->writeNode($instruction->expression);
-            $outcome = $this->outcome($instruction->total(), $instruction->output(), $locale);
-            $lines[] = [] === $dice
-                ? $this->words->word('roll.without_dice', ['%expression%' => $expression, '%outcome%' => $outcome], $locale)
-                : $this->words->word('roll.with_dice', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%outcome%' => $outcome], $locale);
-        }
-
-        $roll = implode(' ', $lines);
+        $roll = implode(' ', array_map(fn (ExpressionResult $instruction): string => $this->sentence($instruction, $locale), $result->results));
 
         return null === $name ? $roll : $this->words->word('roll.by', ['%name%' => $name, '%roll%' => $roll], $locale);
     }
@@ -60,30 +47,19 @@ final readonly class RollAnnouncer
      */
     public function line(PoolResult $result, ?string $locale = null): string
     {
-        $writer = new NotationWriter();
         $lines = [];
 
         foreach ($result->results as $instruction) {
             $total = $instruction->total();
-            $dice = [];
-
-            foreach ($instruction->result->sets() as $set) {
-                foreach ($set->dice as $die) {
-                    $dice[] = $this->die($die, $locale);
-                }
-            }
-
-            $expression = $writer->writeNode($instruction->expression);
+            $dice = $this->dice($instruction, $locale);
 
             if (null === $total || [] === $dice) {
-                $outcome = $this->outcome($total, $instruction->output(), $locale);
-                $lines[] = [] === $dice
-                    ? $this->words->word('roll.without_dice', ['%expression%' => $expression, '%outcome%' => $outcome], $locale)
-                    : $this->words->word('roll.with_dice', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%outcome%' => $outcome], $locale);
+                $lines[] = $this->sentence($instruction, $locale);
 
                 continue;
             }
 
+            $expression = new NotationWriter()->writeNode($instruction->expression);
             $modifier = $this->modifier($instruction->expression);
             $lines[] = null === $modifier
                 ? $this->words->word('line.dice', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%total%' => Words::number($total)], $locale)
@@ -91,6 +67,47 @@ final readonly class RollAnnouncer
         }
 
         return implode(' ', $lines);
+    }
+
+    private function sentence(ExpressionResult $instruction, ?string $locale): string
+    {
+        $expression = new NotationWriter()->writeNode($instruction->expression);
+        $outcome = $this->outcome($instruction->total(), $instruction->output(), $locale);
+        $count = $this->count($instruction);
+
+        if ($count > self::MOST_NAMED) {
+            return $this->words->word('roll.many', ['%expression%' => $expression, '%count%' => $count, '%outcome%' => $outcome], $locale);
+        }
+
+        $dice = $this->dice($instruction, $locale);
+
+        return [] === $dice
+            ? $this->words->word('roll.without_dice', ['%expression%' => $expression, '%outcome%' => $outcome], $locale)
+            : $this->words->word('roll.with_dice', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%outcome%' => $outcome], $locale);
+    }
+
+    /**
+     * How many dice were rolled; the totals of a group, `{4d6, 3d8}kh1`, which its result holds as dice, are not.
+     */
+    private function count(ExpressionResult $instruction): int
+    {
+        return array_sum(array_map(static fn (DiceResult $set): int => $set->expression instanceof Group ? 0 : \count($set->dice), $instruction->result->sets()));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function dice(ExpressionResult $instruction, ?string $locale): array
+    {
+        $dice = [];
+
+        foreach ($instruction->result->sets() as $set) {
+            foreach ($set->dice as $die) {
+                $dice[] = $this->die($die, $locale);
+            }
+        }
+
+        return $dice;
     }
 
     /**

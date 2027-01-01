@@ -53,6 +53,10 @@ or what the roll gave: `Aelis rolled. 2d6+1: 4, 3. Total 8.` The form announces 
 `accessible_dice_announcement(result, name)` gives the same sentence elsewhere, and `RollAnnouncer` in PHP. A
 negative number takes the minus sign, U+2212, as on one line.
 
+Past 20 dice, an instruction gives how many there are in place of each: `100d6: 100 dice. Total 350.` Faces without a
+value make no total: what they gave is still said, once. A live roll whose detail the tower cut says its total, then
+that its dice are too many to list.
+
 ## The roll on one line
 
 `accessible_dice_line(result, locale = null)`, or `RollAnnouncer::line()` in PHP, writes a roll on one line of text

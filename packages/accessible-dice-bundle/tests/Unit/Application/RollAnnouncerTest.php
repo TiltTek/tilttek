@@ -77,6 +77,20 @@ final class RollAnnouncerTest extends TestCase
         self::assertSame("1dF: \u{2212}1, total \u{2212}1.", new RollAnnouncer()->line(Dice::roll('1dF')));
     }
 
+    public function testOfManyDiceTheNumberAndTheTotal(): void
+    {
+        $announcer = new RollAnnouncer();
+        $twenty = implode(', ', array_fill(0, 20, '1'));
+
+        self::assertSame('20d1: '.$twenty.'. Total 20.', $announcer->announce(Dice::roll('20d1')));
+        self::assertSame('21d1: 21 dice. Total 21. 1d1: 1. Total 1.', $announcer->announce(Dice::roll('21d1; 1d1')));
+        self::assertSame('11d1+10d1: 21 dice. Total 21.', $announcer->announce(Dice::roll('11d1+10d1')));
+        self::assertSame('21d1 : 21 dés. Total 21.', new RollAnnouncer(new Words(Dice::translator()))->announce(Dice::roll('21d1')));
+        self::assertSame('21d1: '.$twenty.', 1, total 21.', $announcer->line(Dice::roll('21d1')));
+        // The two totals of the group are no dice: twenty are named.
+        self::assertStringContainsString(': '.$twenty.', ', $announcer->announce(Dice::roll('{10d1, 10d1}kh1')));
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */

@@ -14,9 +14,9 @@ they bring.
 ## Styles
 
 The stylesheet, `assets/styles/accessible-dice.css`, sets the size of the targets through
-`--tilttek-accessible-dice-target`, 3rem by default, and the colour of a face through
-`--tilttek-accessible-dice-face-color`. Disable it in the application's `controllers.json` to style the classes
-yourself, and keep what has the `hidden` attribute hidden:
+`--tilttek-accessible-dice-target`, 3rem by default. The shape of a face takes its colour from its `color` attribute,
+which a strict content security policy allows; set `--tilttek-accessible-dice-face-color` to give another. Disable it in
+the application's `controllers.json` to style the classes yourself, and keep what has the `hidden` attribute hidden:
 
 | Class | Element |
 |---|---|

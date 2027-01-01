@@ -5,6 +5,9 @@
 
 export const MAX_MODIFIER = 1000;
 
+/** The most dice an instruction names one by one, as `RollAnnouncer::MOST_NAMED`. */
+export const MOST_NAMED = 20;
+
 function whole(value, least, most, fallback) {
     const text = String(value).trim();
     const number = '' === text ? Number.NaN : Math.trunc(Number(text));
@@ -36,19 +39,19 @@ function signed(number) {
 }
 
 /**
- * A sentence with its placeholders replaced: `fill('Total %total%', { '%total%': 8 })`.
+ * A sentence with its placeholders replaced: `fill('Total %total%', { '%total%': 8 })`. They are replaced in one pass: a
+ * name or a text that holds one is said as it is.
  */
 export function fill(sentence, parameters) {
-    return Object.entries(parameters).reduce(
-        (text, [key, value]) => text.split(key).join(String(value)),
-        String(sentence ?? ''),
+    return String(sentence ?? '').replaceAll(/%\w+%/g, (key) =>
+        Object.hasOwn(parameters, key) ? String(parameters[key]) : key,
     );
 }
 
 /**
  * A roll of a dice tower in the sentence a screen reader announces, from the view the tower's controller gives: every
- * die by its label, a die that did not count said so, then the total or what the instruction gave; the roller's name
- * first when the page knows it.
+ * die by its label, a die that did not count said so, or how many there are past `MOST_NAMED`, then the total or what the
+ * instruction gave; the roller's name first when the page knows it. A detail that was cut does not tell how many.
  */
 export function announcement(view, sentences) {
     const lines = (Array.isArray(view?.results) ? view.results : []).map((result) => {
@@ -61,6 +64,16 @@ export function announcement(view, sentences) {
               ? fill(sentences.gave, { '%text%': result.text })
               : String(sentences.nothing ?? '');
         const expression = String(result.expression ?? '');
+
+        if (true === result.partial) {
+            return fill(sentences.partial, { '%expression%': expression, '%outcome%': outcome });
+        }
+
+        const many = result.count ?? dice.length;
+
+        if (many > MOST_NAMED) {
+            return fill(sentences.many, { '%expression%': expression, '%count%': many, '%outcome%': outcome });
+        }
 
         return 0 === dice.length
             ? fill(sentences.without_dice, { '%expression%': expression, '%outcome%': outcome })
@@ -78,14 +91,19 @@ export function announcement(view, sentences) {
 }
 
 /**
- * The names the tower's view gives to the faces of an instruction, by place; none when it does not list the same dice,
- * the totals of a group being left out.
+ * How many dice were rolled, the totals of a group, listed as dice, being left out.
  */
-function namesOf(shown, sets) {
-    const names = Array.isArray(shown?.dice) ? shown.dice.map((die) => die?.label) : [];
-    const count = sets
+function rolled(sets) {
+    return sets
         .filter((set) => true !== set.totals && Array.isArray(set.dice))
         .reduce((sum, set) => sum + set.dice.length, 0);
+}
+
+/**
+ * The names the tower's view gives to the faces of an instruction, by place; none when it does not list the same dice.
+ */
+function namesOf(shown, count) {
+    const names = Array.isArray(shown?.dice) ? shown.dice.map((die) => die?.label) : [];
 
     return names.length === count ? names : [];
 }
@@ -103,7 +121,8 @@ export function viewOf(entry, labels = {}, name = null, texts = {}, shown = null
         results: (Array.isArray(entry?.results) ? entry.results : []).map((result, index) => {
             const dice = [];
             const sets = Array.isArray(result.sets) ? result.sets : [];
-            const names = namesOf(shown?.results?.[index], sets);
+            const count = rolled(sets);
+            const names = namesOf(shown?.results?.[index], count);
             let place = 0;
 
             for (const set of sets) {
@@ -128,6 +147,8 @@ export function viewOf(entry, labels = {}, name = null, texts = {}, shown = null
                 total: Number.isInteger(result.total) ? result.total : null,
                 text: output.map((item) => (Number.isInteger(item) ? signed(item) : word(item))).join(', '),
                 dice,
+                count,
+                partial: true === result.partial,
             };
         }),
     };
