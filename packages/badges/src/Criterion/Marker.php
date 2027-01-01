@@ -68,7 +68,12 @@ final readonly class Marker
         }
 
         $day = $activity->context->get(substr($entry, 5));
-        $date = \is_string($day) ? DateTimeImmutable::createFromFormat('!Y-m-d', $day) : false;
+
+        if (!\is_string($day)) {
+            return null;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
 
         return $date instanceof DateTimeImmutable && $date->format('Y-m-d') === $day ? $date->format('o-\\WW') : null;
     }

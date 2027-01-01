@@ -11,10 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.5.0-alpha.
 
-**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne à
-`tilttek_badges_contribution` et garde chaque ligne : voir
-[Mise à niveau depuis la 0.4](doc/fr/database.md#mise-à-niveau-depuis-la-04). Enregistrez le service que demande un badge avec `limit`, `price`, `requestable` ou
-`nominable`, ou retirez le réglage, avant de déployer : sans lui, le conteneur ne se compile plus. Voir
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne
+à `tilttek_badges_contribution` et garde chaque ligne : voir [Mise à niveau depuis la
+0.4](doc/fr/database.md#mise-à-niveau-depuis-la-04). Enregistrez le service que demande un badge avec `limit`, `price`,
+`requestable` ou `nominable`, ou retirez le réglage, avant de déployer : sans lui, le conteneur ne se compile plus. Voir
 [Configuration](doc/fr/configuration.md#badges).
 
 ### Sécurité

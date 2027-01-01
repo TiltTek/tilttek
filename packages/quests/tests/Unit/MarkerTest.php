@@ -27,6 +27,13 @@ final class MarkerTest extends TestCase
         self::assertNull($place->mark($this->activity(['event' => 'event:con'])));
     }
 
+    public function testTheMarkIsTheDigestOfEachTypeLengthAndValue(): void
+    {
+        $marker = new Marker(['?event', 'place', 'table']);
+
+        self::assertSame(hash('sha256', 'null:0:;string:4:hall;int:2:12;'), $marker->mark($this->activity(['place' => 'hall', 'table' => 12])));
+    }
+
     public function testValuesOfAnotherTypeOrSplitElsewhereDiffer(): void
     {
         $one = new Marker(['a']);

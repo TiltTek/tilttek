@@ -9,6 +9,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tilttek\Activity\Activity;
 use Tilttek\Quests\Contribution;
 use Tilttek\Quests\Exception\InvalidQuest;
 use Tilttek\Quests\Marker;
@@ -44,6 +45,16 @@ final class DistinctStepTest extends TestCase
     public function testTheSameValueAgainBringsNothing(): void
     {
         self::assertSame(1, $this->calculate(2, [$this->at('1', 'hall', '10:00'), $this->at('1', 'hall', '11:00')])->steps[0]->value);
+    }
+
+    public function testAnActivityWithoutTheValueIsNotAccepted(): void
+    {
+        $step = new Step('places', new Scope(['attendance.recorded']), 2, StepMeasure::Distinct, new Marker(['place']));
+        $at = new DateTimeImmutable('2027-03-05 10:00:00 UTC');
+
+        self::assertTrue($step->accepts(Activity::of('a', 'member:1', 'attendance.recorded', $at, context: ['place' => 'hall'])));
+        self::assertFalse($step->accepts(Activity::of('b', 'member:1', 'attendance.recorded', $at)));
+        self::assertFalse($step->accepts(Activity::of('c', 'member:1', 'game.played', $at, context: ['place' => 'hall'])));
     }
 
     /**

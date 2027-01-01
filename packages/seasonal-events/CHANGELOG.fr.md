@@ -13,7 +13,8 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Modifié
 
-- Les dépendances de développement demandent `tilttek/quests` 0.6, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+- Les dépendances de développement demandent `tilttek/quests` 0.6, la version mineure qu'ouvre sa branche principale, et
+  aucune plus ancienne.
 
 ## 0.2.0-alpha - 2026-12-29
 

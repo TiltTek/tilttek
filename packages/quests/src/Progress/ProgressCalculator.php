@@ -79,7 +79,7 @@ final class ProgressCalculator
      * Whether the member brings this value for the first time. A contribution kept before the step counted different
      * values bears no mark: a rebuild gives it one.
      *
-     * @param array<string, array<string, true>> $counted
+     * @param array<string, array<string, string>> $counted
      */
     private static function isNew(?string $mark, string $member, array &$counted): bool
     {
@@ -87,7 +87,7 @@ final class ProgressCalculator
             return false;
         }
 
-        $counted[$member][$mark] = true;
+        $counted[$member][$mark] = $mark;
 
         return true;
     }

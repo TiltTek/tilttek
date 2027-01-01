@@ -61,8 +61,8 @@ is passed over, so a page sent twice is harmless.
 `withdraw($member, $source, $occurrence)` settles an entry whose reward was taken back — a badge revoked, a level lost
 after a cancelled activity —: pending, it is never shown; seen, the history shows it withdrawn. It returns false, and
 does nothing, for an entry the inbox does not hold or holds withdrawn already. An achievement received again after its
-withdrawal stays withdrawn, while its entry [is in the inbox](#receiving-once): a reward given anew comes with a new occurrence — `#2` —, as the rewards packages number
-their awards.
+withdrawal stays withdrawn, while its entry [is in the inbox](#receiving-once): a reward given anew comes with a new
+occurrence — `#2` —, as the rewards packages number their awards.
 
 ## Lapsed
 

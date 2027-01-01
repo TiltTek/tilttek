@@ -11,9 +11,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.6.0-alpha.
 
-**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne à
-`tilttek_quests_contribution` et garde chaque ligne. Voir
-[Mise à niveau depuis la 0.5](doc/fr/database.md#mise-à-niveau-depuis-la-05).
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne
+à `tilttek_quests_contribution` et garde chaque ligne. Voir [Mise à niveau depuis la
+0.5](doc/fr/database.md#mise-à-niveau-depuis-la-05).
 
 ### Ajouté
 

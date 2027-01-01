@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9493751ddf15a708ad4cd1a37dc5f150de399dcf8b1daba5818cefa0db01e4ed -->
+<!-- phil-dev source-sha256=201937a160eb121eef99e74121d22cda930358eabce30d74f4ba5448ad56ce38 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -89,8 +89,8 @@ lieu ou un jour vu à deux événements compte une fois. **Donnez à deux salles
 même à deux événements.**
 
 `toBadgeCriterion()` écrit le critère comme le `CriterionReader` de `tilttek/badges` 0.5 le lit, un `distinct` avec ses
-verbes, son contexte, ses entrées et son nombre, ou un `count` pour `place()` ; `toQuestStep(string $code)` l'écrit comme une étape que le `QuestReader` de
-`tilttek/quests` lit :
+verbes, son contexte, ses entrées et son nombre, ou un `count` pour `place()` ; `toQuestStep(string $code)` l'écrit
+comme une étape que le `QuestReader` de `tilttek/quests` lit :
 
 ```php
 $badge = new CriterionReader()->read(AttendanceCriterion::everyDay($convention, 3)->toBadgeCriterion());
@@ -112,10 +112,10 @@ zéro, est un critère `streak` de `tilttek/badges` sur `attendance.day`, pour u
 
 `AttendanceReader::summary($viewer, $member, $event)` donne à un membre ses propres sessions, jours, lieux et semaines
 distincts ; tout autre lecteur reçoit `AccessDenied`. Les semaines sont toujours celles de tous les événements, même
-quand un événement est donné : une semaine en couvre plusieurs. La bibliothèque n'offre aucun classement de présence, aucune liste
-des membres présents et aucun titre détenu par le visiteur le plus fréquent d'un lieu, ce qui montrerait la routine
-d'une personne. Une application qui publie quelque chose sur la présence le publie à partir de ce que chaque membre a
-choisi de montrer, comme les badges qu'il affiche.
+quand un événement est donné : une semaine en couvre plusieurs. La bibliothèque n'offre aucun classement de présence,
+aucune liste des membres présents et aucun titre détenu par le visiteur le plus fréquent d'un lieu, ce qui montrerait la
+routine d'une personne. Une application qui publie quelque chose sur la présence le publie à partir de ce que chaque
+membre a choisi de montrer, comme les badges qu'il affiche.
 
 Effacer un membre revient au journal : `Journal::erase()` supprime les activités du membre, présence comprise. La
 bibliothèque ne garde rien en propre.

@@ -40,7 +40,8 @@ final class TablesTest extends TestCase
         self::assertSame(['badge', 'path', 'activity', 'member', 'quantity', 'occurred_at', 'mark'], array_map(static fn (Column $column): string => $column->getName(), $contributions->getColumns()));
         self::assertSame([64, 64, 255, 320], [$contributions->getColumn('badge')->getLength(), $contributions->getColumn('path')->getLength(), $contributions->getColumn('activity')->getLength(), $contributions->getColumn('member')->getLength()]);
         self::assertSame(['tilttek_badges_contribution_member', 'tilttek_badges_contribution_activity', 'tilttek_badges_contribution_occurred', 'primary'], array_map(static fn (Index $index): string => $index->getObjectName()->toString(), array_values($contributions->getIndexes())));
-        self::assertSame(320, $contributions->getColumn('member')->getLength());
+        self::assertSame(64, $contributions->getColumn('mark')->getLength());
+        self::assertFalse($contributions->getColumn('mark')->getNotnull());
         $key = $contributions->getPrimaryKeyConstraint();
         self::assertNotNull($key);
         self::assertSame(['badge', 'path', 'activity'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $key->getColumnNames()));

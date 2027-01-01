@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03219e7abfa89141fbbe047471e496d33bdc340f7030323112f996f56183b9e4 -->
+<!-- phil-dev source-sha256=e0eec288fead09478709c349af3b81151dd58268c2cd5681c4851262aaa476f8 -->
 # Afficher les badges
 
 ## Dans un contrôleur
@@ -35,6 +35,7 @@ final readonly class ProfileBadges
 ```
 
 Les gabarits traduisent les noms et les descriptions dans le domaine configuré. Ils donnent aux images un texte de
-remplacement vide à côté du nom, et affichent la progression comme un élément `<progress>` qui porte le nom de son badge,
-avec son texte, *7 / 10*. Un badge obtenu le dit en mots. Les mots propres aux gabarits sont dans le domaine
-`tilttek_badges`, en anglais et en français. Ils portent des classes et aucun style : l'application écrit sa propre CSS, ou ses propres gabarits.
+remplacement vide à côté du nom, et affichent la progression comme un élément `<progress>` qui porte le nom de son
+badge, avec son texte, *7 / 10*. Un badge obtenu le dit en mots. Les mots propres aux gabarits sont dans le domaine
+`tilttek_badges`, en anglais et en français. Ils portent des classes et aucun style : l'application écrit sa propre CSS,
+ou ses propres gabarits.

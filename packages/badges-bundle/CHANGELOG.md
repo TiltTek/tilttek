@@ -11,9 +11,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.5.0-alpha.
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds a column to
-`tilttek_badges_contribution` and keeps every row: see [Upgrading from 0.4](doc/database.md#upgrading-from-04). Register the service that a badge with `limit`, `price`, `requestable` or `nominable` needs, or
-remove the setting, before deploying: the container no longer compiles without it. See
-[Configuration](doc/configuration.md#badges).
+`tilttek_badges_contribution` and keeps every row: see [Upgrading from 0.4](doc/database.md#upgrading-from-04). Register
+the service that a badge with `limit`, `price`, `requestable` or `nominable` needs, or remove the setting, before
+deploying: the container no longer compiles without it. See [Configuration](doc/configuration.md#badges).
 
 ### Security
 

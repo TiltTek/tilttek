@@ -86,7 +86,8 @@ places or weeks: the order the scans of an offline desk arrive in does not matte
 seen at two events counts once. **Give two different rooms two different place codes, even at two events.**
 
 `toBadgeCriterion()` writes the criterion as the `CriterionReader` of `tilttek/badges` 0.5 reads it, a `distinct` with
-its verbs, context, entries and times, or a `count` for `place()`; `toQuestStep(string $code)` writes it as a step the `QuestReader` of `tilttek/quests` reads:
+its verbs, context, entries and times, or a `count` for `place()`; `toQuestStep(string $code)` writes it as a step the
+`QuestReader` of `tilttek/quests` reads:
 
 ```php
 $badge = new CriterionReader()->read(AttendanceCriterion::everyDay($convention, 3)->toBadgeCriterion());
