@@ -113,10 +113,18 @@ final class TowerViewTest extends TestCase
         $view = new TowerView(Tower::customDice(), new DiceExtension(new Tower()->dice, $translator));
 
         self::assertSame(['coin' => ['heads' => 'Pile', 'tails' => 'Tails']], $view->faces());
-        self::assertSame(['heads' => 'pile', 'Heads' => 'Pile'], $view->texts(['heads', 'sword']));
-        self::assertSame([], new TowerView(Tower::customDice())->texts(['heads']));
         self::assertSame('pile, 3', $view->entry($this->entry(null))['results'][1]['text']);
         self::assertSame('Pile', $view->entry($this->entry(null))['results'][1]['dice'][0]['label']);
+    }
+
+    public function testTheTextsARollMayGiveAreThoseTheTranslatorChanges(): void
+    {
+        $translator = new Translator('fr');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['Heads' => 'Pile', 'Tails' => 'Face', 'gem' => 'gemme'], 'fr', 'tilttek_dice');
+
+        self::assertSame(['gem' => 'gemme', 'Heads' => 'Pile', 'Tails' => 'Face'], new TowerView(Tower::customDice(), new DiceExtension(new Tower()->dice, $translator))->texts(['sword', 'gem']));
+        self::assertSame([], new TowerView(Tower::customDice())->texts(['gem']));
     }
 
     private function entry(?string $roller): TowerEntry

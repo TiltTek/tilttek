@@ -63,6 +63,12 @@ final class FaceDescriberTest extends TestCase
         self::assertSame(["Minus: worth \u{2212}1", 'Plus: worth 1'], array_column($describer->describe('fate'), 'description'));
     }
 
+    public function testANumberIsWrittenWithItsSign(): void
+    {
+        self::assertSame(["\u{2212}2", '0', '2'], array_map(Words::number(...), [-2, 0, 2]));
+        self::assertSame(["\u{2212}2", '0', '+2'], [Words::number(-2, true), Words::number(0, true), Words::number(2, true)]);
+    }
+
     public function testAnUnknownDieIsRefused(): void
     {
         $this->expectException(CannotRoll::class);

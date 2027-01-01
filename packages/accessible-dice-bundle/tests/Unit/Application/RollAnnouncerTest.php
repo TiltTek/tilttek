@@ -87,6 +87,7 @@ final class RollAnnouncerTest extends TestCase
         self::assertSame('11d1+10d1: 21 dice. Total 21.', $announcer->announce(Dice::roll('11d1+10d1')));
         self::assertSame('21d1 : 21 dés. Total 21.', new RollAnnouncer(new Words(Dice::translator()))->announce(Dice::roll('21d1')));
         self::assertSame('21d1: '.$twenty.', 1, total 21.', $announcer->line(Dice::roll('21d1')));
+        self::assertStringContainsString(': 21 dice. ', $announcer->announce(Dice::roll('{11d1, 10d1}kh1')));
         // The two totals of the group are no dice: twenty are named.
         self::assertStringContainsString(': '.$twenty.', ', $announcer->announce(Dice::roll('{10d1, 10d1}kh1')));
     }

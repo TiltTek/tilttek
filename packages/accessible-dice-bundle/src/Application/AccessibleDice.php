@@ -117,10 +117,10 @@ final readonly class AccessibleDice
     private function integer(mixed $value, int $least, int $most, string $what): int
     {
         if (\is_string($value)) {
-            // A number field sends what was typed: "02", "2.0" and "1e1" are whole numbers to a browser. The bounds come
-            // before the conversion, which a number too large for an integer does not survive.
-            $number = filter_var($value, \FILTER_VALIDATE_FLOAT);
-            $value = false !== $number && $number >= $least && $number <= $most && floor($number) === $number ? (int) $number : null;
+            // A number field sends what was typed: "02", "2.0" and "1e1" are whole numbers to a browser. The range comes
+            // with the reading: a number too large for an integer does not survive the conversion.
+            $number = filter_var($value, \FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => $least, 'max_range' => $most]]);
+            $value = false !== $number && 0.0 === fmod($number, 1.0) ? (int) $number : null;
         }
 
         if (!\is_int($value) || $value < $least || $value > $most) {
