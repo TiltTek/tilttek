@@ -149,6 +149,61 @@ final class BadgeSetsTest extends TestCase
         self::assertSame(['first'], $sets->overview($this->member)['season']->evaluation->owned);
     }
 
+    public function testAHiddenBadgeIsNotNamedBeforeItIsEarned(): void
+    {
+        $this->badges['vault'] = ['set' => 'season', 'hidden' => true, 'criterion' => ['manual' => true]];
+        $this->badges['attic'] = ['set' => 'season', 'hidden' => true, 'criterion' => ['manual' => true]];
+        $sets = $this->sets();
+        $sets->define();
+        $this->give('first');
+
+        foreach ([$sets->progress($this->member, 'season'), $sets->record($this->member, 'season'), $sets->overview($this->member)['season']] as $progress) {
+            self::assertStringNotContainsString('vault', serialize($progress));
+            self::assertStringNotContainsString('attic', serialize($progress));
+            self::assertSame(['reader', 'SECRET-1', 'SECRET-2'], $progress->evaluation->missing);
+            self::assertSame(['first', 'reader', 'SECRET-1', 'SECRET-2'], $progress->evaluation->set->members);
+            self::assertSame(25, $progress->evaluation->percent());
+            self::assertTrue($progress->evaluation->hasReached('half'));
+        }
+
+        self::assertCount(1, $sets->progress($this->member, 'season')->completions);
+        $this->give('vault');
+        $progress = $sets->progress($this->member, 'season');
+        self::assertSame([['first', 'vault'], ['reader', 'SECRET-1']], [$progress->evaluation->owned, $progress->evaluation->missing]);
+        self::assertFalse(BadgeSets::isSecret('vault'));
+        self::assertTrue(BadgeSets::isSecret($progress->evaluation->missing[1]));
+
+        $this->give('reader');
+        $this->give('attic');
+        $recorded = $sets->record($this->member, 'season');
+        self::assertCount(1, $recorded->recorded);
+        self::assertTrue($recorded->isComplete());
+    }
+
+    public function testASetOfHiddenBadgesIsLeftOutOfTheOverviewUntilOneIsEarned(): void
+    {
+        $this->badges = [
+            'first' => ['set' => 'season', 'criterion' => ['manual' => true]],
+            'vault' => ['set' => 'convention', 'hidden' => true, 'criterion' => ['manual' => true]],
+        ];
+        $this->sets = ['season' => [], 'convention' => []];
+        $sets = $this->sets();
+        $sets->define();
+        $this->give('first');
+        $sets->record($this->member, 'season');
+
+        self::assertSame(['season'], array_keys($sets->overview($this->member)));
+        self::assertFalse($sets->completed($this->member), 'The set left out still counts.');
+
+        $award = $this->give('vault');
+        self::assertSame(['season', 'convention'], array_keys($sets->overview($this->member)));
+        $sets->record($this->member, 'convention');
+        self::assertTrue($sets->completed($this->member));
+
+        $this->awards->remove($award);
+        self::assertSame(['season', 'convention'], array_keys($sets->overview($this->member)), 'A completion stays, and stays shown.');
+    }
+
     public function testACatalogWithOnlyAdditionalSetsIsNeverCompleted(): void
     {
         $this->badges = ['booth' => ['set' => 'convention', 'criterion' => ['manual' => true]]];

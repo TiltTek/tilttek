@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55cfe28d6f2495d9ab34aa18e0090e829e1f6bb9d7519dd2edec68ad6300e033 -->
+<!-- phil-dev source-sha256=15182fec408c59b4256a4b505bcfe15af553fc59f7cb029fd4aa47f7be617426 -->
 # Ensembles de badges
 
 Un ensemble réunit des badges à compléter : ceux du site, ceux d'une saison, ceux d'une convention. Sa complétion est
@@ -73,8 +73,20 @@ accorde dans des gestionnaires idempotents. Une attribution à la main n'est ann
 | `define()` | Combien de versions étaient nouvelles |
 | `progress($member, $set)` | Où en est le membre dans l'ensemble, sans rien consigner |
 | `record($member, $set)` | La même chose, avec la complétion et les paliers atteints pour la première fois consignés |
-| `overview($member)` | La progression dans chaque ensemble qui contient un badge publié, par code |
+| `overview($member)` | La progression dans chaque ensemble qui contient un badge publié, par code ; un ensemble dont tous les badges sont cachés et non obtenus est omis |
 | `completed($member)` | Si le membre a complété, une fois, chaque ensemble qui n'est pas additionnel |
+
+## Badges cachés
+
+Une progression peut être envoyée telle quelle au membre qu'elle concerne : elle ne contient jamais le code d'un badge
+caché qu'il n'a pas obtenu. `SECRET-1`, `SECRET-2`… tiennent la place de ces badges dans `$evaluation->missing` et dans
+les membres de `$evaluation->set`, pour que le compte, le pourcentage et les paliers restent ceux de l'ensemble.
+`BadgeSets::isSecret()` les reconnaît : aucun badge du catalogue n'a un tel code, alors écartez-les avant d'en chercher
+un.
+
+```php
+$toEarn = array_filter($progress->evaluation->missing, static fn (string $code): bool => !BadgeSets::isSecret($code));
+```
 
 ## Ensembles additionnels
 
