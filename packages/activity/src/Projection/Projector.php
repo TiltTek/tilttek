@@ -82,7 +82,8 @@ final readonly class Projector
     }
 
     /**
-     * How many entries were written after the projection's checkpoint, whether its filter reads them or not.
+     * How many positions the journal goes past the projection's checkpoint: at most that many entries are left, those
+     * erased and those its filter leaves out included.
      */
     public function lag(Projection $projection): int
     {

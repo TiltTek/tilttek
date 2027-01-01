@@ -11,7 +11,8 @@ after a crash (see the library's documentation).
 
 With `projections: live`, the default, each new entry catches up, in the same request, every projection whose filter
 reads it. A failing projection lets its exception through after the entry is written, and its checkpoint stays before
-the entry: the same request repeated under the same key catches it up, as does the next entry.
+the entry: the same request repeated under the same key catches it up, as does the next entry. It does not hold back the
+others: each is tried, then the first failure comes through.
 
 ## Projections through Messenger
 
@@ -59,9 +60,14 @@ scheduled task.
 
 | Command | Does |
 |---|---|
-| `tilttek:activity:catch-up [projection…]` | Hands every projection, or those named, the entries it has not seen, and says how many each applied |
+| `tilttek:activity:catch-up [projection…]` | Hands every projection, or those named, the entries it has not seen, and says how many each applied; goes on after one fails, names it, and ends with an error |
 | `tilttek:activity:rebuild <projection> [--since=2026-11-01]` | Resets the projection from the date on — entirely without it — and replays that period of the journal |
-| `tilttek:activity:status` | Lists the projections and how many entries each has yet to see |
+| `tilttek:activity:status` | Lists the projections and how many positions the journal goes past the checkpoint of each |
+
+The message of a failure is written with `-v` only: it may hold a member's data.
+
+"Positions behind" is a maximum: the positions of erased entries count too. A lag of 0 does not say that everything was
+read: within `gap_wait` of a missing position, the entries above it are not counted.
 
 The date of `--since` is in UTC unless it gives an offset, such as `2026-11-01T00:00:00-05:00`, whatever PHP's time
 zone. A rebuild stopped halfway is finished by the next catch-up of the projection, over the same period. The entries the

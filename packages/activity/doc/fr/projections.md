@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18d444c8514c406b2f297dd23bc09ad8fe544fc5a370c2094cf50b4cbcaa64d7 -->
+<!-- phil-dev source-sha256=b13f76948e1d66feb3d78a1320311d2269c4ff2999a31b84ea56546b0c15f641 -->
 # Projections
 
 Une projection est un lecteur du journal qui tient son propre état — les points d'un membre, la progression d'un badge,
@@ -45,7 +45,7 @@ use Tilttek\Activity\Projection\Projector;
 $projector = new Projector($log, $checkpoints, batchSize: 500);
 $projector->catchUp($gamesPlayed);              // the entries it has not seen
 $projector->rebuild($gamesPlayed, $seasonStart); // a rule changed: replay the season
-$projector->lag($gamesPlayed);                   // how many entries were written after its checkpoint
+$projector->lag($gamesPlayed);                   // how many positions the journal goes past its checkpoint
 ```
 
 - **Rattraper** remet à la projection les entrées situées après son point de reprise, par lots. Le point de reprise
@@ -61,6 +61,9 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
   même période : à partir du dernier lot, ou de la remise à zéro si celle-ci n'était pas finie. D'ici là, `lag()` compte
   ce qui reste. Une projection qui garde en mémoire ce que sa remise à zéro a oublié, pour ne rien annoncer deux fois,
   l'a alors perdu et peut annoncer de nouveau.
+- **Le retard** compte des positions : il reste au plus ce nombre d'entrées à lire, y compris celles qui sont effacées ou
+  que le filtre laisse de côté. Un retard de 0 ne dit pas que tout a été lu : un journal qui attend une position
+  manquante, comme celui de `tilttek/activity-bundle`, ne compte pas pendant ce temps les entrées au-dessus.
 - **La fin d'une reconstruction** : quand une projection implémente `ReplayedProjection`, sa méthode `replayed()` est
   appelée une fois toutes les activités de la reconstruction remises, avant celles écrites depuis son début. Une
   projection qui annonce ce qu'elle dérive attend ce moment, et n'annonce que ce qui a changé. Un rattrapage ordinaire
@@ -81,5 +84,6 @@ $journal = new Journal($log, $clock, observers: [new LiveProjections($projector,
 `LiveProjections` rattrape, après chaque nouvelle entrée, chaque projection dont le filtre la lit. Si une projection
 échoue, l'entrée reste enregistrée et le point de reprise de la projection reste avant elle : le rattrapage suivant la
 remet, et la même requête répétée sous la même clé fait rattraper, par `resume()`, les projections dont le point de
-reprise (`Projector::behind()`) est encore avant l'entrée. Une application qui a beaucoup de projections, ou des
+reprise (`Projector::behind()`) est encore avant l'entrée. Une projection qui échoue ne retient pas les autres : chacune
+est essayée, puis le premier échec sort. Une application qui a beaucoup de projections, ou des
 projections lentes, les garde hors de la requête et les rattrape plutôt depuis une tâche planifiée.

@@ -56,5 +56,5 @@ The file is JSON — `format` `tilttek/activity-configuration`, `version` 1, `ve
 no address, no secret and no member: those stay with each site. The import reads it strictly, lists how it differs
 from this site's configuration, and gives the YAML that declares the same, each subscription's address and secret read
 from environment variables named after it (`TILTTEK_ACTIVITY_WEBHOOK_DISCORD_URL`). Two subscriptions whose names give
-the same variables, such as `a-b` and `a_b`, are refused: rename one of them. It writes no file: the configuration is
-code. It needs `symfony/yaml`.
+the same variables, such as `a-b` and `a_b`, are refused: rename one of them. A subscription that asks for
+consent on one side only is named as such. It writes no file: the configuration is code. It needs `symfony/yaml`.

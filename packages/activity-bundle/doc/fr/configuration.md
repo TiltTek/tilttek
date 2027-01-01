@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31f5b620e93008ba9e646766de5f0868fe92947a00379ab7ab55e4d0014842c6 -->
+<!-- phil-dev source-sha256=3f751a43035d76e5aa5552d9d9f1559fb3211c614ca5da965e768fe3974ac309 -->
 # Configuration
 
 ```yaml
@@ -59,4 +59,5 @@ contient ni adresse, ni secret, ni membre : ils restent propres à chaque site. 
 quoi il diffère de la configuration de ce site, et donne le YAML qui déclare la même chose, l'adresse et le secret de
 chaque abonnement lus dans des variables d'environnement nommées d'après lui (`TILTTEK_ACTIVITY_WEBHOOK_DISCORD_URL`).
 Deux abonnements dont les noms donnent les mêmes variables, comme `a-b` et `a_b`, sont refusés : renommez l'un d'eux.
+Un abonnement qui ne demande le consentement que d'un côté est signalé comme tel.
 Il n'écrit aucun fichier : la configuration, c'est du code. Il a besoin de `symfony/yaml`.

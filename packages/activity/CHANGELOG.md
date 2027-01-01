@@ -21,6 +21,8 @@ The next version is 0.1.4-alpha.
   from a date while it was behind, rebuild it once in full.
 - The moment of an activity and the bounds of a `Filter` are kept to the second, as the database does: the journal in
   memory gave other totals when they held a fraction.
+- `LiveProjections` tries every projection before it lets the first failure through: one that kept failing held back all
+  those after it.
 
 ## 0.1.3-alpha - 2026-12-29
 

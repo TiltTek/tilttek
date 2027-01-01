@@ -684,6 +684,38 @@ final class ProjectorTest extends TestCase
         self::assertSame([1, 3], $games->applied);
     }
 
+    public function testAFailedLiveProjectionDoesNotHoldBackTheOthers(): void
+    {
+        $badges = new Counter('badges');
+        $levels = new Counter('levels');
+        $points = new Counter('points');
+        $journal = new Journal($this->log, new Clock(), observers: [new LiveProjections(new Projector($this->log, $this->checkpoints), new Projections([$badges, $levels, $points]))]);
+        $activity = Activity::of('a', 'member:1', 'game.played', new DateTimeImmutable('2026-11-07 10:00:00 UTC'));
+        $badges->failOn = 1;
+        $levels->failOn = 1;
+
+        // The first failure is the one that comes through, once every projection was tried.
+        foreach ([static fn (): mixed => $journal->record($activity), static fn (): mixed => $journal->record($activity)] as $run) {
+            try {
+                $run();
+                self::fail('The failure was swallowed.');
+            } catch (RuntimeException $exception) {
+                self::assertSame('badges failed on 1.', $exception->getMessage());
+            }
+
+            self::assertSame([1], $points->applied);
+        }
+
+        $levels->failOn = null;
+        $this->fails(static fn (): mixed => $journal->record($activity));
+        self::assertSame([1], $levels->applied);
+
+        $this->fails(static fn (): mixed => $journal->cancel('a'));
+        self::assertSame([1, 2], $points->applied);
+        $this->fails(static fn (): mixed => $journal->cancel('a'));
+        self::assertSame([1, 2], $points->applied);
+    }
+
     public function testAProjectionIsBehindAnEntryItHasNotSeen(): void
     {
         $projector = new Projector($this->log, $this->checkpoints);

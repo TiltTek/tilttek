@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tilttek\ActivityBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Filter;
@@ -61,6 +63,50 @@ final class CommandsTest extends TestCase
         self::assertStringContainsString('No projection is named "quests".', $tester->getDisplay());
     }
 
+    public function testACatchUpGoesOnAfterAProjectionFails(): void
+    {
+        $this->games->failOn = 1;
+        $tester = $this->tester('tilttek:activity:catch-up');
+
+        self::assertSame(1, $tester->execute([]));
+        self::assertSame(['games: failed with RuntimeException.', 'points: 3 entries applied.'], $this->lines($tester));
+
+        self::assertSame(1, $tester->execute(['projections' => ['games', 'points']], ['verbosity' => OutputInterface::VERBOSITY_VERBOSE]));
+        self::assertSame(['games: failed with RuntimeException.', 'Failed on <info>1</info>.', 'points: 0 entries applied.'], $this->lines($tester));
+
+        $this->games->failOn = null;
+        self::assertSame(0, $tester->execute([]));
+        self::assertSame(['games: 2 entries applied.', 'points: 0 entries applied.'], $this->lines($tester));
+
+        $empty = new CommandTester($this->application(new Projections())->find('tilttek:activity:catch-up'));
+        self::assertSame(0, $empty->execute([]));
+        self::assertSame('', $empty->getDisplay());
+    }
+
+    public function testEveryProjectionMayFail(): void
+    {
+        $this->games->failOn = 1;
+        $this->points->failOn = 3;
+        $tester = $this->tester('tilttek:activity:catch-up');
+
+        self::assertSame(1, $tester->execute([]));
+        self::assertSame(['games: failed with RuntimeException.', 'points: failed with RuntimeException.'], $this->lines($tester));
+    }
+
+    public function testOneEntryIsCountedInTheSingular(): void
+    {
+        $tester = $this->tester('tilttek:activity:catch-up');
+        $tester->execute([]);
+        $this->log->append(Activity::of('d', 'member:2', 'game.won', new DateTimeImmutable('2026-11-03 00:00:00 UTC')), new DateTimeImmutable());
+
+        $tester->execute([]);
+        self::assertSame(['games: 1 entry applied.', 'points: 1 entry applied.'], $this->lines($tester));
+
+        $rebuild = $this->tester('tilttek:activity:rebuild');
+        $rebuild->execute(['projection' => 'games', '--since' => '2027-01-01']);
+        self::assertStringContainsString('games: 0 entries applied.', $rebuild->getDisplay());
+    }
+
     public function testAProjectionIsRebuilt(): void
     {
         $tester = $this->tester('tilttek:activity:rebuild');
@@ -106,7 +152,7 @@ final class CommandsTest extends TestCase
             }
 
             self::assertSame(0, $tester->execute(['projection' => 'points', '--since' => '2026-11-02T00:00:00-05:00']));
-            self::assertStringContainsString('points: 1 entries applied.', $tester->getDisplay());
+            self::assertStringContainsString('points: 1 entry applied.', $tester->getDisplay());
         } finally {
             date_default_timezone_set($timezone);
         }
@@ -118,7 +164,22 @@ final class CommandsTest extends TestCase
         $tester = $this->tester('tilttek:activity:status');
 
         self::assertSame(0, $tester->execute([]));
-        self::assertSame(['------------ ----------------', 'Projection   Entries behind', '------------ ----------------', 'games        0', 'points       3', '------------ ----------------'], $this->lines($tester));
+        self::assertSame([
+            '------------ ------------------',
+            'Projection   Positions behind',
+            '------------ ------------------',
+            'games        0',
+            'points       3',
+            '------------ ------------------',
+            'At most this many entries are left to read: positions of erased entries count too.',
+            'Entries above a missing position are not counted until gap_wait has passed.',
+        ], $this->lines($tester));
+
+        // Two entries left, four positions: those erased count.
+        $this->log->eraseMember(ResourceReference::of('member', '1'));
+        $this->log->append(Activity::of('d', 'member:2', 'game.won', new DateTimeImmutable('2026-11-03 00:00:00 UTC')), new DateTimeImmutable());
+        $tester->execute([]);
+        self::assertContains('points       4', $this->lines($tester));
 
         $empty = new CommandTester($this->application(new Projections())->find('tilttek:activity:status'));
         self::assertSame(0, $empty->execute([]));

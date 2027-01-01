@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3270ffdc40d69680d6f96093a278c8c24a5c7885a6fc39c9c8b6263e7bfccb3 -->
+<!-- phil-dev source-sha256=ad3bdd904ba53820aa1cbc4538183f438b07e7bc1cf59908683e92288cdd58ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,11 +14,16 @@ La prochaine version est la 0.3.1-alpha.
 ### Modifié
 
 - Exige `tilttek/activity` 0.1.4, dont la reconstruction depuis une date ne saute aucune entrée en attente.
+- `tilttek:activity:status` dit « Positions behind », ce qu'elle mesure vraiment, et que les entrées au-dessus d'une
+  position manquante ne comptent pas avant la fin de `gap_wait`. Un script qui lit le titre de la colonne doit suivre.
+- `tilttek:activity:import-configuration` dit de quel côté un abonnement demande le consentement des membres.
 
 ### Corrigé
 
 - L'envoi d'un webhook dont l'entrée a été effacée à la fin du journal n'est plus repris sans fin : le `max_retries` du
   transport s'applique, et chaque reprise attend `gap_wait`.
+- `tilttek:activity:catch-up` continue après l'échec d'une projection, la nomme et se termine en erreur.
+- Les commandes écrivent « 1 entry applied. » au singulier.
 
 ### Sécurité
 

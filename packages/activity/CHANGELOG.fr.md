@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02ad428be3345f0ad7b1ca07616eee77eb7f9bc241451616f31fcebd253b40f9 -->
+<!-- phil-dev source-sha256=cdcc8fb41e5f7aacb60f152368e0f9aad4bff487f8682c089f72b302e04a9373 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.1.4-alpha.
   reconstruisez-la une fois en entier.
 - Le moment d'une activité et les bornes d'un `Filter` sont gardés à la seconde, comme en base : le journal en mémoire
   donnait d'autres totaux quand ils avaient une fraction.
+- `LiveProjections` essaie chaque projection avant de laisser passer le premier échec : une projection toujours en échec
+  retenait toutes les suivantes.
 
 ## 0.1.3-alpha - 2026-12-29
 

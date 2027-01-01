@@ -13,11 +13,16 @@ The next version is 0.3.1-alpha.
 ### Changed
 
 - Requires `tilttek/activity` 0.1.4, whose rebuild from a date skips no entry waiting.
+- `tilttek:activity:status` says "Positions behind", which is what it measures, and that entries above a missing position
+  are not counted until `gap_wait` has passed. A script that reads the title of the column follows.
+- `tilttek:activity:import-configuration` says on which side a subscription asks for the members' consent.
 
 ### Fixed
 
 - The delivery of a webhook whose entry was erased at the end of the journal is no longer retried forever: the
   transport's `max_retries` applies, and each retry waits `gap_wait`.
+- `tilttek:activity:catch-up` goes on after a projection fails, names it, and ends with an error.
+- The commands write "1 entry applied."
 
 ### Security
 

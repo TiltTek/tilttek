@@ -56,7 +56,7 @@ final class Counter implements Projection
     public function apply(Entry $entry): void
     {
         if ($entry->position === $this->failOn) {
-            throw new RuntimeException('Failed on '.$entry->position.'.');
+            throw new RuntimeException('Failed on <info>'.$entry->position.'</info>.');
         }
 
         $member = $entry->activity->member->toString();

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb298634faa9bd59cafac7c3d70e4234f41b6e63f6db62646dd8bdf5de9980d5 -->
+<!-- phil-dev source-sha256=189e57945857dab29396913fe9783eb1ffaae8cc51a4d3b2fc7caf0a0029f47e -->
 # Projections et commandes
 
 ## Écrire une projection
@@ -13,7 +13,7 @@ cache — et doit tolérer de voir une entrée deux fois après un plantage (con
 Avec `projections: live`, la valeur par défaut, chaque nouvelle entrée fait rattraper, dans la même requête, chaque
 projection dont le filtre la lit. Une projection qui échoue laisse passer son exception une fois l'entrée écrite, et
 son point de reprise reste avant l'entrée : la même requête répétée sous la même clé la fait rattraper, comme l'entrée
-suivante.
+suivante. Elle ne retient pas les autres : chacune est essayée, puis le premier échec sort.
 
 ## Projections par Messenger
 
@@ -62,9 +62,14 @@ une tâche planifiée.
 
 | Commande | Fait |
 |---|---|
-| `tilttek:activity:catch-up [projection…]` | Remet à chaque projection, ou à celles nommées, les entrées qu'elle n'a pas vues, et indique combien chacune en a appliqué |
+| `tilttek:activity:catch-up [projection…]` | Remet à chaque projection, ou à celles nommées, les entrées qu'elle n'a pas vues, et indique combien chacune en a appliqué ; continue après l'échec d'une projection, la nomme et se termine en erreur |
 | `tilttek:activity:rebuild <projection> [--since=2026-11-01]` | Remet la projection à zéro à partir de la date — en entier sans elle — et rejoue cette période du journal |
-| `tilttek:activity:status` | Énumère les projections et le nombre d'entrées que chacune doit encore voir |
+| `tilttek:activity:status` | Énumère les projections et de combien de positions le journal dépasse le point de reprise de chacune |
+
+Le message d'un échec ne s'écrit qu'avec `-v` : il peut contenir une donnée d'un membre.
+
+« Positions behind » est un maximum : les positions des entrées effacées comptent aussi. Un retard de 0 ne dit pas que
+tout a été lu : pendant `gap_wait` après une position manquante, les entrées au-dessus ne comptent pas.
 
 La date de `--since` est en UTC, quel que soit le fuseau de PHP, à moins qu'elle donne un décalage, comme
 `2026-11-01T00:00:00-05:00`. Une reconstruction arrêtée en route est terminée par le rattrapage suivant de la projection,
