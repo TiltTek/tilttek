@@ -23,6 +23,8 @@ use Tilttek\Badges\BadgeProjection;
 use Tilttek\Badges\Badges;
 use Tilttek\Badges\Catalog;
 use Tilttek\Badges\Contract\ClaimStore;
+use Tilttek\Badges\Contract\Holders;
+use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Evaluator;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Measures;
@@ -78,11 +80,11 @@ final class TilttekBadgesBundleTest extends TestCase
         self::assertSame([[], 'UTC'], $container->getDefinition(Catalog::class)->getArguments());
         self::assertTrue($container->getDefinition(Catalog::class)->isPublic());
         self::assertEquals([new Reference(Catalog::class), new Reference(ProgressStore::class), new Reference(Measures::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(Evaluator::class)->getArguments());
-        self::assertEquals([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(AwardStore::class), new Reference(ProfileStore::class), new Reference(GrantStore::class), new Reference('clock'), 6], $container->getDefinition(Badges::class)->getArguments());
+        self::assertEquals([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(AwardStore::class), new Reference(ProfileStore::class), new Reference(GrantStore::class), new Reference('clock'), 6, new Reference(Team::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Holders::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(Badges::class)->getArguments());
         self::assertTrue($container->getDefinition(Badges::class)->isPublic());
         self::assertEquals([new Reference(EventDispatcherInterface::class)], $container->getDefinition(DispatchingObserver::class)->getArguments());
         self::assertEquals([new Reference(AwardStore::class), 'badges', new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SkippingAwardStore::class)->getArguments());
-        self::assertEquals([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(SkippingAwardStore::class), new Reference(DispatchingObserver::class), 'badges', 10], $container->getDefinition(BadgeProjection::class)->getArguments());
+        self::assertEquals([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(SkippingAwardStore::class), new Reference(DispatchingObserver::class), 'badges', 10, new Reference(Team::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Holders::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(BadgeProjection::class)->getArguments());
         self::assertSame(['tilttek_activity.projection' => [[]], 'kernel.reset' => [['method' => 'clearReplay']]], $container->getDefinition(BadgeProjection::class)->getTags());
         self::assertTrue($container->getDefinition(BadgeProjection::class)->isPublic());
 

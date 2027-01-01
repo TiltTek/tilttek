@@ -15,6 +15,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Badges\Contract\ClaimStore;
 use Tilttek\BadgesBundle\Infrastructure\DependencyInjection\BadgesServices;
+use Tilttek\BadgesBundle\Infrastructure\DependencyInjection\RequiredServicesPass;
 use Tilttek\BadgesBundle\Infrastructure\Privacy\BadgesPrivacy;
 
 /**
@@ -62,7 +63,7 @@ final class TilttekBadgesBundle extends AbstractBundle
                     ->defaultValue('UTC')
                 ->end()
                 ->arrayNode('badges')
-                    ->info('The badges by code: name, description, image, repeatable, hidden, revocable, tier {series, rank}, and the criterion — count, total, first, streak, measure, manual, all or at_least.')
+                    ->info('The badges by code: name, description, image, repeatable, hidden, revocable, archived, draft, set, limit, price, requestable, nominable, tier {series, rank}, and the criterion — count, total, first, streak, measure, manual, all or at_least.')
                     ->useAttributeAsKey('code')
                     ->variablePrototype()->end()
                 ->end()
@@ -107,6 +108,12 @@ final class TilttekBadgesBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new RequiredServicesPass());
     }
 
     #[Override]

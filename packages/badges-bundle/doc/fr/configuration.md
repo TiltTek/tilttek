@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bcc0ae47bab9a19388af3435ba013d914c9f553e35e902e70f90203d5a434b68 -->
+<!-- phil-dev source-sha256=88731c06bc62462411fa228fa4d8e4abdaecd274b253f0af1146a975436a7b79 -->
 # Configuration
 
 ```yaml
@@ -20,8 +20,9 @@ tilttek_badges:
 
 ## Badges
 
-Chaque badge, par code, prend `name`, `description`, `image`, `repeatable`, `hidden`, `revocable`, `tier` (`series`,
-`rank`) et son `criterion`, l'un de ceux-ci :
+Chaque badge, par code, prend `name`, `description`, `image`, `repeatable`, `hidden`, `revocable`,
+`archived`, `draft`, `set`, `tier` (`series`, `rank`), les réglages du tableau suivant et son `criterion`, l'un de
+ceux-ci :
 
 | Critère | Clés |
 |---|---|
@@ -53,11 +54,23 @@ tilttek_badges:
 Le catalogue est lu à la compilation du conteneur : une erreur fait échouer la construction avec l'`InvalidBadge` de la
 bibliothèque.
 
+Certains réglages demandent un service de l'application. Sans lui, le conteneur ne se compile pas :
+
+| Réglage | Service exigé |
+|---|---|
+| `limit` | `Tilttek\Badges\Contract\Holders` |
+| `price` | `Tilttek\Badges\Contract\Wallet` |
+| `requestable`, `nominable` | `Tilttek\Badges\Contract\ClaimStore` |
+
+Un badge `draft` sans service `Tilttek\Badges\Contract\Team` n'est obtenu par personne. `Claims` et `Unlocks` restent à
+construire par l'application.
+
 ## Des badges dans la base de données
 
 Le catalogue est le service `Tilttek\Badges\Catalog`, construit à partir de cette configuration. Une application qui
 modifie ses badges dans la base de données remplace ce service par sa propre fabrique, qui renvoie un `Catalog` :
-`Catalog::fromArray()` lit les mêmes valeurs simples à partir de lignes.
+`Catalog::fromArray()` lit les mêmes valeurs simples à partir de lignes. Les services que demandent ses badges
+ne sont pas contrôlés.
 
 Les services ne gardent aucun état entre les requêtes : ils sont sûrs dans un *worker*. Les stockages en mémoire, pour
 les tests, se vident quand le noyau se réinitialise, et la projection oublie ce que sa dernière reconstruction gardait

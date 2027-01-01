@@ -11,6 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.5.0-alpha.
 
+**À la mise à niveau** : enregistrez le service que demande un badge avec `limit`, `price`, `requestable` ou
+`nominable`, ou retirez le réglage, avant de déployer : sans lui, le conteneur ne se compile plus. Voir
+[Configuration](doc/fr/configuration.md#badges).
+
 ### Sécurité
 
 - Les demandes et les nominations d'un membre partent avec son compte : quand l'application enregistre un
@@ -22,6 +26,12 @@ La prochaine version est la 0.5.0-alpha.
 ### Modifié
 
 - Exige `tilttek/badges` 0.5, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+
+### Corrigé
+
+- Les réglages `limit`, `price`, `requestable` et `nominable` d'un badge sont refusés à la compilation du conteneur quand
+  il manque le service qu'ils demandent : ils étaient acceptés sans effet, et un badge avec `limit` n'allait à personne.
+  `Team` et `Holders` arrivent maintenant aux badges quand l'application les enregistre.
 
 ## 0.4.0-alpha - 2026-12-29
 

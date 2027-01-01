@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.0-alpha.
 
+**When upgrading**: register the service that a badge with `limit`, `price`, `requestable` or `nominable` needs, or
+remove the setting, before deploying: the container no longer compiles without it. See
+[Configuration](doc/configuration.md#badges).
+
 ### Security
 
 - A member's requests and nominations leave with their account: when the application registers a
@@ -21,6 +25,12 @@ The next version is 0.5.0-alpha.
 ### Changed
 
 - Requires `tilttek/badges` 0.5, the minor version its main branch opens, and no earlier one.
+
+### Fixed
+
+- The settings `limit`, `price`, `requestable` and `nominable` of a badge are refused when the container is compiled if
+  the service they need is missing: they were accepted and did nothing, and a badge with a `limit` went to no one.
+  `Team` and `Holders` now reach the badges when the application registers them.
 
 ## 0.4.0-alpha - 2026-12-29
 

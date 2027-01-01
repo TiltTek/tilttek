@@ -17,6 +17,8 @@ use Symfony\Component\Uid\Uuid;
 use Tilttek\Badges\BadgeProjection;
 use Tilttek\Badges\Badges;
 use Tilttek\Badges\Catalog;
+use Tilttek\Badges\Contract\Holders;
+use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Evaluator;
 use Tilttek\Badges\Measures;
 use Tilttek\Badges\Store\AwardStore;
@@ -92,7 +94,7 @@ final class BadgesServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
-        Catalog::fromArray($config['badges'], $config['timezone']);
+        RequiredServicesPass::expect($container, Catalog::fromArray($config['badges'], $config['timezone']));
         $connection = new Reference(\sprintf('doctrine.dbal.%s_connection', $config['connection']));
 
         foreach (self::STORES as $port => [$memory, $dbal]) {
@@ -121,14 +123,14 @@ final class BadgesServices
         $container->register(Evaluator::class, Evaluator::class)
             ->setArguments([new Reference(Catalog::class), new Reference(ProgressStore::class), new Reference(Measures::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->register(Badges::class, Badges::class)
-            ->setArguments([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(AwardStore::class), new Reference(ProfileStore::class), new Reference(GrantStore::class), new Reference('clock'), $config['showcase_size']])
+            ->setArguments([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(AwardStore::class), new Reference(ProfileStore::class), new Reference(GrantStore::class), new Reference('clock'), $config['showcase_size'], new Reference(Team::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Holders::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true);
         $container->register(DispatchingObserver::class, DispatchingObserver::class)
             ->setArguments([new Reference(EventDispatcherInterface::class)]);
         $container->register(SkippingAwardStore::class, SkippingAwardStore::class)
             ->setArguments([new Reference(AwardStore::class), $config['projection'], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->register(BadgeProjection::class, BadgeProjection::class)
-            ->setArguments([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(SkippingAwardStore::class), new Reference(DispatchingObserver::class), $config['projection'], $config['max_awards_per_activity']])
+            ->setArguments([new Reference(Evaluator::class), new Reference(ProgressStore::class), new Reference(SkippingAwardStore::class), new Reference(DispatchingObserver::class), $config['projection'], $config['max_awards_per_activity'], new Reference(Team::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Holders::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->addTag(self::PROJECTION_TAG)
             ->addTag('kernel.reset', ['method' => 'clearReplay'])
             ->setPublic(true);
