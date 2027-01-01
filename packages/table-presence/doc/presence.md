@@ -69,6 +69,11 @@ live connections. `PresenceView::$present` counts the members the viewer sees at
 moment of a last connection: a member's absence is never dated for others. Nor does it hold the table's version: every
 heartbeat raises it, those of a member hidden from the viewer included, so the version would tell that member is there.
 
+A member who hides, or who blocks a viewer, in the middle of a break loses their seconds in that viewer's very next view,
+while the others keep them. A page that counts down on its own must not wait for the end: push each member their new view
+as soon as `VisibilityChanged` is told, and when a block is added, which only the application knows. At each view, the
+page drops any countdown whose `backIn` is now null, with its accessible label.
+
 `online()` lists the members at the table now, whoever sees them, for the server's own rules — whether the game master
 is there, who may take the scene. It is never shown as it is.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a3297b0a729d30360b446eefeb8614d185c8882d7fa656aa9cdf93052fe5366 -->
+<!-- phil-dev source-sha256=ed18f5a6b6d3890c25a8e74937e20df08bd7a518c149dce43d03145fa5e372f2 -->
 # Présence
 
 Une table a de 1 à 40 membres, en ordre, chacun nommé par un identifiant opaque : de 1 à 128 lettres, chiffres, `_`,
@@ -72,6 +72,12 @@ l'excès, et, pour l'observateur seul, ses connexions vivantes. `PresenceView::$
 l'observateur voit à la table. Aucune vue ne contient jamais le moment d'une dernière connexion : l'absence d'un membre
 n'est jamais datée pour les autres. Elle ne contient pas non plus la version de la table : chaque battement l'augmente,
 y compris ceux d'un membre caché à l'observateur, et la version dirait que ce membre est là.
+
+Un membre qui se cache, ou qui bloque un observateur, au milieu d'une pause perd ses secondes dès la vue suivante de cet
+observateur, alors que les autres les gardent. Une page qui décompte elle-même ne doit pas attendre la fin : envoyez à
+chaque membre sa nouvelle vue dès que `VisibilityChanged` est annoncé, et quand un blocage est ajouté, ce que seule
+l'application sait. À chaque vue, la page retire tout compte à rebours dont `backIn` est maintenant nul, avec son libellé
+accessible.
 
 `online()` liste les membres à la table maintenant, quoi que voient les autres, pour les règles propres du serveur —
 si le maître de jeu est là, qui peut prendre la scène. Elle n'est jamais montrée telle quelle.
