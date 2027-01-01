@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Activity\Tests\Unit\Projection;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -152,7 +153,7 @@ final class ProjectorLockTest extends TestCase
     {
         $refreshed = null;
 
-        self::assertSame(3, new NoProjectionLock()->hold('counter', false, static function ($refresh) use (&$refreshed): int {
+        self::assertSame(3, new NoProjectionLock()->hold('counter', false, static function (Closure $refresh) use (&$refreshed): int {
             $refresh();
             $refreshed = true;
 

@@ -29,7 +29,7 @@ final readonly class SymfonyProjectionLock implements ProjectionLock
     #[Override]
     public function hold(string $projection, bool $wait, Closure $work): ?int
     {
-        $lock = $this->factory->createLock(self::resource($projection), $this->ttl);
+        $lock = $this->factory->createLock($this->resource($projection), $this->ttl);
 
         if (!$lock->acquire($wait)) {
             return null;
@@ -47,7 +47,7 @@ final readonly class SymfonyProjectionLock implements ProjectionLock
     /**
      * The name of a projection's lock: a hash, which fits any lock store.
      */
-    private static function resource(string $projection): string
+    private function resource(string $projection): string
     {
         return 'tilttek_activity.projection.'.hash('sha256', $projection);
     }
