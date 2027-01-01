@@ -9,7 +9,8 @@ use Tilttek\CheckInRewards\Exception\InvalidCriterion;
 
 /**
  * An attendance rule the application declares, written as `tilttek/badges` and `tilttek/quests` read their criteria:
- * a number of activities of one verb, with the facts their context must hold. The library hands out no badge and
+ * a number of admissions, or of the different values they hold —
+ * sessions, days, places, weeks —, with the facts their context must hold. The library hands out no badge and
  * opens no quest; the application puts the criterion in the badge or the quest it defines.
  *
  * ```php
@@ -23,17 +24,25 @@ final readonly class AttendanceCriterion
 {
     public const int MAX = 1_000_000_000;
 
+    public string $verb;
+
     /**
      * @param array<string, string> $context
+     * @param list<string>          $by      what tells two admissions apart, as `tilttek/badges` and `tilttek/quests`
+     *                                       read it; none to count the admissions themselves
      */
     private function __construct(
-        public string $verb,
         public array $context,
+        public array $by,
         public int $count,
     ) {
         if ($count < 1 || $count > self::MAX) {
             throw InvalidCriterion::because(\sprintf('An attendance criterion counts 1 to %d; this one counts %d.', self::MAX, $count));
         }
+
+        // Every admission, never the first times: each keeps its own moment, so the order the scans arrive in is nothing
+        // to a period.
+        $this->verb = AttendanceVerbs::RECORDED;
     }
 
     /**
@@ -41,7 +50,7 @@ final readonly class AttendanceCriterion
      */
     public static function sessions(int $sessions, ?ResourceReference $event = null): self
     {
-        return new self(AttendanceVerbs::SESSION, self::of($event), $sessions);
+        return new self(self::of($event), ['?event', '@object'], $sessions);
     }
 
     /**
@@ -49,15 +58,16 @@ final readonly class AttendanceCriterion
      */
     public static function everyDay(ResourceReference $event, int $days): self
     {
-        return new self(AttendanceVerbs::DAY, self::of($event), $days);
+        return new self(self::of($event), ['day'], $days);
     }
 
     /**
      * Distinct places a member was admitted at — tables, rooms, stands discovered —, of the event when one is given.
+     * Without one, a place bears the same code at every event: two different rooms take two codes.
      */
     public static function distinctPlaces(int $places, ?ResourceReference $event = null): self
     {
-        return new self(AttendanceVerbs::PLACE, self::of($event), $places);
+        return new self(self::of($event), ['place'], $places);
     }
 
     /**
@@ -69,7 +79,7 @@ final readonly class AttendanceCriterion
             throw InvalidCriterion::because(\sprintf('A place is 1 to %d bytes; this one is %d.', Presence::MAX_CODE_LENGTH, \strlen($place)));
         }
 
-        return new self(AttendanceVerbs::PLACE, [...self::of($event), 'place' => $place], 1);
+        return new self([...self::of($event), 'place' => $place], [], 1);
     }
 
     /**
@@ -77,27 +87,29 @@ final readonly class AttendanceCriterion
      */
     public static function weeks(int $weeks): self
     {
-        return new self(AttendanceVerbs::WEEK, [], $weeks);
+        return new self([], ['week:day'], $weeks);
     }
 
     /**
      * The criterion as `tilttek/badges` reads it, with its `CriterionReader`.
      *
-     * @return array{count: array{verbs: list<string>, context: array<string, string>, times: int}}
+     * @return array{count: array{verbs: list<string>, context: array<string, string>, times: int}}|array{distinct: array{verbs: list<string>, context: array<string, string>, by: list<string>, times: int}}
      */
     public function toBadgeCriterion(): array
     {
-        return ['count' => ['verbs' => [$this->verb], 'context' => $this->context, 'times' => $this->count]];
+        return [] === $this->by
+            ? ['count' => ['verbs' => [$this->verb], 'context' => $this->context, 'times' => $this->count]]
+            : ['distinct' => ['verbs' => [$this->verb], 'context' => $this->context, 'by' => $this->by, 'times' => $this->count]];
     }
 
     /**
      * The criterion as a step of `tilttek/quests`, as its `QuestReader` reads it.
      *
-     * @return array{code: string, verbs: list<string>, context: array<string, string>, count: int}
+     * @return array{code: string, verbs: list<string>, context: array<string, string>, count: int, distinct?: list<string>}
      */
     public function toQuestStep(string $code): array
     {
-        return ['code' => $code, 'verbs' => [$this->verb], 'context' => $this->context, 'count' => $this->count];
+        return ['code' => $code, 'verbs' => [$this->verb], 'context' => $this->context, 'count' => $this->count, ...([] === $this->by ? [] : ['distinct' => $this->by])];
     }
 
     /**

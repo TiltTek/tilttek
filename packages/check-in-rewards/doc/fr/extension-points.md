@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c69a4f4a50aa05b6896fb1414367adaab7803554cf797fe6e0560df38957737 -->
+<!-- phil-dev source-sha256=9493751ddf15a708ad4cd1a37dc5f150de399dcf8b1daba5818cefa0db01e4ed -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -83,8 +83,13 @@ La bibliothèque ne crée aucun badge et n'ouvre aucune quête : l'application d
 | `place(string $place, ?ResourceReference $event = null)` | Une admission au lieu | Une table découverte |
 | `weeks(int $weeks)` | Les semaines avec au moins une visite, consécutives ou non | Un calendrier de visites sans pénalité |
 
-`toBadgeCriterion()` écrit le critère comme le `CriterionReader` de `tilttek/badges` le lit, un `count` avec ses verbes,
-son contexte et ses moments ; `toQuestStep(string $code)` l'écrit comme une étape que le `QuestReader` de
+Les critères lisent chaque admission de leur période, `attendance.recorded`, puis comptent les séances, les jours, les
+lieux ou les semaines différents : l'ordre d'arrivée des lectures d'un poste hors ligne ne joue pas. Sans événement, un
+lieu ou un jour vu à deux événements compte une fois. **Donnez à deux salles différentes deux codes de lieu différents,
+même à deux événements.**
+
+`toBadgeCriterion()` écrit le critère comme le `CriterionReader` de `tilttek/badges` 0.5 le lit, un `distinct` avec ses
+verbes, son contexte, ses entrées et son nombre, ou un `count` pour `place()` ; `toQuestStep(string $code)` l'écrit comme une étape que le `QuestReader` de
 `tilttek/quests` lit :
 
 ```php
@@ -106,7 +111,8 @@ zéro, est un critère `streak` de `tilttek/badges` sur `attendance.day`, pour u
 ## Vie privée
 
 `AttendanceReader::summary($viewer, $member, $event)` donne à un membre ses propres sessions, jours, lieux et semaines
-distincts ; tout autre lecteur reçoit `AccessDenied`. La bibliothèque n'offre aucun classement de présence, aucune liste
+distincts ; tout autre lecteur reçoit `AccessDenied`. Les semaines sont toujours celles de tous les événements, même
+quand un événement est donné : une semaine en couvre plusieurs. La bibliothèque n'offre aucun classement de présence, aucune liste
 des membres présents et aucun titre détenu par le visiteur le plus fréquent d'un lieu, ce qui montrerait la routine
 d'une personne. Une application qui publie quelque chose sur la présence le publie à partir de ce que chaque membre a
 choisi de montrer, comme les badges qu'il affiche.

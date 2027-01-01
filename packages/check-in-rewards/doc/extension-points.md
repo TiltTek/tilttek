@@ -81,8 +81,12 @@ puts them in the badges and quests it defines.
 | `place(string $place, ?ResourceReference $event = null)` | One admission at the place | A table discovered |
 | `weeks(int $weeks)` | Weeks with at least one visit, in a row or not | A calendar of visits without penalty |
 
-`toBadgeCriterion()` writes the criterion as the `CriterionReader` of `tilttek/badges` reads it, a `count` with its
-verbs, context and times; `toQuestStep(string $code)` writes it as a step the `QuestReader` of `tilttek/quests` reads:
+The criteria read every admission of their period, `attendance.recorded`, then count the different sessions, days,
+places or weeks: the order the scans of an offline desk arrive in does not matter. Without an event, a place or a day
+seen at two events counts once. **Give two different rooms two different place codes, even at two events.**
+
+`toBadgeCriterion()` writes the criterion as the `CriterionReader` of `tilttek/badges` 0.5 reads it, a `distinct` with
+its verbs, context, entries and times, or a `count` for `place()`; `toQuestStep(string $code)` writes it as a step the `QuestReader` of `tilttek/quests` reads:
 
 ```php
 $badge = new CriterionReader()->read(AttendanceCriterion::everyDay($convention, 3)->toBadgeCriterion());
@@ -102,7 +106,8 @@ on from there. A streak of days in a row, which a missed day resets, is a `strea
 ## Privacy
 
 `AttendanceReader::summary($viewer, $member, $event)` gives a member their own distinct sessions, days, places and
-weeks; any other viewer gets `AccessDenied`. The library offers no ranking of attendance, no list of the members
+weeks; any other viewer gets `AccessDenied`. The weeks are always those of every event, even when one is given: a week
+spans events. The library offers no ranking of attendance, no list of the members
 present and no title held by the most frequent visitor of a place, which would show a person's routine. An application
 that publishes something about attendance publishes it from what each member chose to show, such as the badges they
 display.
