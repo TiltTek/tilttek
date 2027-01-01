@@ -13,8 +13,8 @@ La prochaine version est la 0.4.4-alpha.
 
 ### Modifié
 
-- La documentation dit quoi faire d'un prix dont le gagnant a changé après une correction : le dire à l'organisateur, et ne
-  le révoquer qu'une fois sa décision prise.
+- La documentation dit quoi faire d'un prix dont le gagnant a changé après une correction : le dire à l'organisateur, et
+  ne le révoquer qu'une fois sa décision prise.
 
 ## 0.4.3-alpha - 2026-12-29
 

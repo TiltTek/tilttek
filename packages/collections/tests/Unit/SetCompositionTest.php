@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Collections\Tests\Unit;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,15 @@ final class SetCompositionTest extends TestCase
         // The same keys as a set given whole: an order delivered before keeps its copies.
         self::assertCount(4, $grown->grantSet($member, 'crew', Source::Purchase, 'order:2'));
         self::assertCount(4, $grown->copiesOf($member));
+    }
+
+    public function testTheCopiesAreAcquiredWhenTheSaleSays(): void
+    {
+        $at = new DateTimeImmutable('2026-11-01 09:00:00 UTC');
+        $collections = $this->collections(new InMemoryCopyStore(), Kit::definition());
+        $given = $collections->grantComposition(Kit::ref('member:1'), new SetComposition('crew', ['pirate']), Source::Purchase, 'order:4', $at);
+
+        self::assertEquals([$at], array_map(static fn (Copy $copy): DateTimeImmutable => $copy->acquiredAt, $given));
     }
 
     public function testNothingIsGivenWhenAnItemLeftTheCatalog(): void

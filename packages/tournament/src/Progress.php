@@ -346,8 +346,8 @@ final readonly class Progress
             return [$this->state, []];
         }
 
-        // A state kept before `$told` existed has told the podium it holds.
-        $told = $this->state->told ?? ($this->state->over ? $this->state->podium : null);
+        // A tournament over has told the podium it holds, also in a state kept before `$told` existed.
+        $told = $this->state->over ? $this->state->podium : $this->state->told;
 
         if (!$this->isStageOver($stage, $index)) {
             return [$this->state->with(podium: [], over: false, told: $told), []];

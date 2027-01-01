@@ -17,9 +17,9 @@ sous zéro.
 
 ### Un prix dont le gagnant a changé
 
-Un tournoi corrigé après la remise de ses prix a un nouveau podium, et l'attribution du nouveau gagnant ne reprend rien à
-l'ancien : les deux ont le prix. Nommez le podium dans la clé, dites à l'organisateur qui a perdu sa place, et ne révoquez
-qu'une fois sa décision prise :
+Un tournoi corrigé après la remise de ses prix a un nouveau podium, et l'attribution du nouveau gagnant ne reprend rien
+à l'ancien : les deux ont le prix. Nommez le podium dans la clé, dites à l'organisateur qui a perdu sa place, et ne
+révoquez qu'une fois sa décision prise :
 
 ```php
 $points->grant($winner, 100, 'prize:'.$event->key().':1', source: 'cup');            // le même podium ne le donne qu'une fois

@@ -91,6 +91,6 @@ While a hidden combatant holds the turn, a player's view has no current slot, ex
 {% if view.waiting %}<p role="status">{{ 'Waiting for play to continue'|trans }}</p>{% endif %}
 ```
 
-`waiting` is in `toArray()` too. In French, the status reads *En attente de la suite*.
+`waiting` is in `toArray()` too.
 
 `end()` closes the encounter: it changes no more, and has no current turn.

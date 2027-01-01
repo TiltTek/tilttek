@@ -12,9 +12,9 @@ The next version is 0.5.0-alpha.
 
 ### Added
 
-- `Collections::composition()`, `SetComposition` and `Collections::grantComposition()`: what a set holds when it is sold,
-  kept with the order and given later, whatever the set holds since. `grantSet()`, called again under the same key once the
-  set grew, gave the new item too.
+- `Collections::composition()`, `SetComposition` and `Collections::grantComposition()`: what a set holds when it is
+  sold, kept with the order and given later, whatever the set holds since. `grantSet()`, called again under the same key
+  once the set grew, gave the new item too.
 
 ## 0.4.2-alpha - 2026-12-29
 

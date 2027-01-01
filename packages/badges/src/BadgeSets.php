@@ -150,12 +150,9 @@ final readonly class BadgeSets
             }
         }
 
-        if ([] === $names) {
-            return $progress;
-        }
-
-        $rename = static fn (string $code): string => $names[$code] ?? $code;
-        $shown = new SetDefinition($set->code, $set->version, array_map($rename, $set->members), $set->tiers, $set->rewards, array_map($rename, $set->retired));
+        // The catalog retires no member: an archived badge leaves the definition of its set.
+        $members = array_map(static fn (string $code): string => $names[$code] ?? $code, $set->members);
+        $shown = new SetDefinition($set->code, $set->version, $members, $set->tiers, $set->rewards);
 
         return new Progress($shown->evaluate($holdings), $progress->completions, $progress->recorded);
     }
