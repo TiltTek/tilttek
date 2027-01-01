@@ -6,6 +6,14 @@ All notable changes to `tilttek/collections-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Changed
+
+- Accepts `tilttek/collections` 0.5, the minor version its main branch opens, as well as 0.4.1.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

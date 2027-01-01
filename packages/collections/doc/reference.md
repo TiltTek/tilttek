@@ -9,6 +9,7 @@
 | `Names`, `Texts` | The codes; texts by locale |
 | `Odds` | The published odds of a draw, and the draw |
 | `CollectionKey`, `Source`, `Copy`, `CopyMove` | The key of a copy; how it came; a copy; a copy changing hands |
+| `SetComposition` | The items a set held when it was sold |
 | `Album`, `Holding`, `SetProgress` | A member's album; the copies of an item; the progress of a set |
 | `SetCompletion`, `SetCompleted`, `CollectionObserver` | A set completed once; what is told; who is told |
 | `MemberData`, `Erasure` | The export and erasure of a member; what it removed |

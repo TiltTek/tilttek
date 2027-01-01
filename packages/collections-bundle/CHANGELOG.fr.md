@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87a46d720cbe4fb05335cb893ea2a407d84e36e32c6d543d802e4f2d1e3bf480 -->
+<!-- phil-dev source-sha256=bbce378e28be8b6c932b248075c9b31fa73ed466e131486f0c94382203d1b680 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `tilttek/collections-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Accepte `tilttek/collections` 0.5, la version mineure qu'ouvre sa branche principale, ainsi que 0.4.1.
 
 ## 0.4.0-alpha - 2026-12-29
 

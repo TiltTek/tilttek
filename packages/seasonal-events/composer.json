@@ -30,7 +30,7 @@
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
-        "tilttek/collections": "^0.3@dev || ^0.4@dev",
+        "tilttek/collections": "^0.3@dev || ^0.4@dev || ^0.5@dev",
         "tilttek/quests": "^0.6@dev"
     },
     "suggest": {

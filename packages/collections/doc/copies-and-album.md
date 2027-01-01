@@ -30,6 +30,17 @@ an item the catalog marks as not tradable are always bound.
 reservation, a paid set once the site's commerce confirms the purchase or the gift. `welcome(member, key)` gives every
 `base` set to a member arriving on the site. A purchase never converts points into money: the sale is the site's.
 
+`grantSet()` reads the set as it is now. When a set may still grow, keep what it holds with the order, and give that: a
+delivery made again, even once the set has a new item, gives what was bought and nothing more.
+
+```php
+$order->composition = $collections->composition('crew')->toArray();                     // at the sale
+$collections->grantComposition($member, SetComposition::fromArray($order->composition), Source::Purchase, 'order:2');
+```
+
+Both methods use the same keys, so an order `grantSet()` delivered keeps its copies. An offer that includes the items to
+come keeps `grantSet()`. When an item sold has left the catalog, `NotFound` is raised and nothing is given.
+
 ## The album
 
 `album(member)` returns an `Album`: a `Holding` per item of the catalog — the copies the member owns, none for an item
