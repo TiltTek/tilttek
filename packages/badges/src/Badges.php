@@ -312,7 +312,7 @@ final readonly class Badges
     }
 
     /**
-     * The member's awards, read by another application with their consent.
+     * The member's awards, read by another application with their consent; the draft badges are left out.
      *
      * @return list<Award>
      *
@@ -324,7 +324,12 @@ final readonly class Badges
             throw AccessDenied::to($client, $member->toString());
         }
 
-        return $this->awards->of($member);
+        $catalog = $this->catalog();
+
+        return array_values(array_filter(
+            $this->awards->of($member),
+            static fn (Award $award): bool => !$catalog->has($award->badge) || !$catalog->get($award->badge)->draft,
+        ));
     }
 
     /**
@@ -343,12 +348,11 @@ final readonly class Badges
      */
     public function erase(ResourceReference $member): Erasure
     {
-        return new Erasure(
-            $this->awards->eraseMember($member),
-            $this->progress->eraseMember($member),
-            $this->grants->eraseMember($member),
-            $this->profiles->erase($member),
-        );
+        // What lets others read goes first: an erasure stopped halfway leaves nothing open.
+        $grants = $this->grants->eraseMember($member);
+        $profile = $this->profiles->erase($member);
+
+        return new Erasure($this->awards->eraseMember($member), $this->progress->eraseMember($member), $grants, $profile);
     }
 
     /**

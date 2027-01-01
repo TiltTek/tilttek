@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=effef9b4286433d6146863851a4a1a3149a97f5ad3fdc72f489279dfbf89d508 -->
+<!-- phil-dev source-sha256=9e4c4cd05a1b49d9a456d60c05fc8bc62c6f6b9d63d6a9e09fbbd8784564cd08 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,10 @@ La prochaine version est la 0.5.0-alpha.
   obtenu : `SECRET-1`, `SECRET-2`… tiennent la place de ces badges parmi ceux qui manquent et dans la définition de
   l'ensemble, et `BadgeSets::isSecret()` les reconnaît. `overview()` omet un ensemble dont tous les badges sont cachés et
   non obtenus. Voir [Badges cachés](doc/fr/sets.md#badges-cachés).
+- `Badges::erase()` retire d'abord les consentements et le profil : un effacement interrompu laissait les applications
+  autorisées lire les badges du membre jusqu'à la reprise.
+- `Badges::readFor()` écarte les badges en brouillon : une application autorisée par un membre de l'équipe pouvait lire
+  le code d'un badge pas encore publié.
 
 ### Ajouté
 

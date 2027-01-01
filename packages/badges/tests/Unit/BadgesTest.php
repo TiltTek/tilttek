@@ -9,6 +9,7 @@ use Override;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tilttek\Badges\Award;
 use Tilttek\Badges\Badge;
 use Tilttek\Badges\Badges;
@@ -32,6 +33,7 @@ use Tilttek\Badges\Tests\Unit\Fixture\Channel;
 use Tilttek\Badges\Tests\Unit\Fixture\Clock;
 use Tilttek\Badges\Tests\Unit\Fixture\Crew;
 use Tilttek\Badges\Tests\Unit\Fixture\RacingAwardStore;
+use Tilttek\Badges\Tests\Unit\Fixture\StuckAwardStore;
 
 #[CoversClass(Badges::class)]
 final class BadgesTest extends TestCase
@@ -333,6 +335,50 @@ final class BadgesTest extends TestCase
         self::assertSame([], $this->badges->awards($this->member));
         $again = $this->badges->erase($this->member);
         self::assertSame([0, 0, 0, false], [$again->awards, $again->contributions, $again->grants, $again->profile]);
+    }
+
+    public function testAnErasureStoppedHalfwayLeavesNothingOpen(): void
+    {
+        $store = new StuckAwardStore($this->awards);
+        $badges = $this->badges($store);
+        $badges->award($this->member, 'hand');
+        $badges->show($this->member, 'hand');
+        $badges->grant($this->member, 'portfolio');
+        $store->stuck = true;
+
+        try {
+            $badges->erase($this->member);
+            self::fail('The store did not fail.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertTrue($badges->profile($this->member)->isEmpty());
+
+        try {
+            $badges->readFor($this->member, 'portfolio');
+            self::fail('The application still reads the badges.');
+        } catch (AccessDenied) {
+        }
+
+        $store->stuck = false;
+        self::assertSame(1, $badges->erase($this->member)->awards);
+        self::assertSame([], $badges->awards($this->member));
+    }
+
+    public function testAnotherApplicationNeverReadsADraft(): void
+    {
+        $badges = $this->lifecycle();
+        $tester = ResourceReference::of('member', '9');
+        $badges->award($tester, 'trial');
+        $badges->award($tester, 'open');
+        $this->awards->add(new Award('old', $tester, 1, $this->at('2026-11-08 10:00:00')));
+        $this->awards->add(new Award('gone', $tester, 1, $this->at('2026-11-09 10:00:00')));
+        $badges->grant($tester, 'portfolio');
+
+        $read = $badges->readFor($tester, 'portfolio');
+        self::assertSame([0, 1, 2], array_keys($read));
+        self::assertSame(['open', 'old', 'gone'], array_map(static fn (Award $award): string => $award->badge, $read));
+        self::assertCount(4, $badges->awards($tester));
     }
 
     public function testAnArchivedBadgeStaysWithThoseWhoHoldIt(): void

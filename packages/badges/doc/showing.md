@@ -25,5 +25,5 @@ application calls it when the member asks.
 
 A member allows another application to read their badges with `Badges::grant($member, 'portfolio')` and withdraws the
 consent with `withdraw()`; `clients()` lists those they allowed. `Badges::readFor($member, 'portfolio')` gives the
-application their awards, or raises `AccessDenied` when they have not allowed it. Authenticating the application is the
-application's own: the library only keeps the member's consent.
+application their awards, or raises `AccessDenied` when they have not allowed it. Archived badges are among them, drafts
+never. Authenticating the application is the application's own: the library only keeps the member's consent.

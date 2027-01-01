@@ -21,6 +21,10 @@ The next version is 0.5.0-alpha.
   `SECRET-1`, `SECRET-2`… stand for these badges among the missing ones and in the definition of the set, and
   `BadgeSets::isSecret()` tells them apart. `overview()` leaves out a set whose badges are all hidden and not earned. See
   [Hidden badges](doc/sets.md#hidden-badges).
+- `Badges::erase()` withdraws the consents and the profile first: an erasure stopped halfway left the applications the
+  member had allowed able to read their badges until it was taken up.
+- `Badges::readFor()` leaves the draft badges out: an application a member of the team had allowed could read the code
+  of a badge not yet published.
 
 ### Added
 
