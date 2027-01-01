@@ -59,7 +59,7 @@
     </div>
     <p class="tilttek-accessible-dice__expression">{{ 'form.expression'|trans({}, domain) }} <output data-{{ controller }}-target="expression" for="{{ id }}-count {{ id }}-modifier">1{{ dice.choices|first.notation|default('') }}</output></p>
     <label class="tilttek-accessible-dice__speak">
-        <input type="checkbox" data-{{ controller }}-target="speak">
+        <input type="checkbox" data-{{ controller }}-target="speak" data-action="change->{{ controller }}#hush">
         {{ 'form.speak'|trans({}, domain) }}
     </label>
     <button type="submit" class="tilttek-accessible-dice__roll">{{ 'form.roll'|trans({}, domain) }}</button>

@@ -6,6 +6,17 @@ All notable changes to `tilttek/accessible-dice-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Fixed
+
+- Rolls that fall together are all announced, in order: only the last one was, and the others were never heard nor
+  shown. The voice no longer cuts a result to start the next; clearing the box silences it, as does taking the form out
+  of the page.
+- The result stays when the form is taken out of the page and put back at once: its region came back empty.
+
 ## 0.1.10-alpha - 2026-12-29
 
 ### Security

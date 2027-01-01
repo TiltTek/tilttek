@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { Announcer } from './lib/announcer.js';
 import { announcementOf, count, expression } from './lib/dice.js';
 
 /**
@@ -22,16 +23,40 @@ export default class extends Controller {
         delay: { type: Number, default: 100 },
     };
 
+    initialize() {
+        this.announcer = new Announcer(
+            (text) => {
+                if (this.hasLiveTarget) {
+                    this.liveTarget.textContent = text;
+                }
+            },
+            () => this.delayValue,
+        );
+        this.answered = false;
+    }
+
     connect() {
         this.update();
+        const answer = this.hasLiveTarget ? this.liveTarget.textContent.trim() : '';
 
-        if (this.hasLiveTarget && '' !== this.liveTarget.textContent.trim()) {
-            this.say(this.liveTarget.textContent.trim());
+        if ('' !== answer) {
+            this.announcer.say(answer);
+
+            // Stimulus connects the same instance again when the form is put back: its result was read already.
+            if (!this.answered) {
+                this.speak(answer);
+            }
         }
+
+        this.answered = true;
     }
 
     disconnect() {
-        clearTimeout(this.timer);
+        this.announcer.flush();
+
+        if (this.hasSpeakTarget && this.speakTarget.checked) {
+            this.silence();
+        }
     }
 
     update() {
@@ -83,18 +108,29 @@ export default class extends Controller {
             return;
         }
 
-        // Emptied first, then written: a screen reader announces the change, even of the same sentence twice.
-        this.liveTarget.textContent = '';
-        clearTimeout(this.timer);
-        this.timer = setTimeout(() => {
-            this.liveTarget.textContent = text;
-        }, this.delayValue);
+        this.announcer.say(text);
+        this.speak(text);
+    }
 
-        if (this.hasSpeakTarget && this.speakTarget.checked && 'speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = document.documentElement.lang || '';
+    speak(text) {
+        if (!this.hasSpeakTarget || !this.speakTarget.checked || !('speechSynthesis' in window)) {
+            return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = document.documentElement.lang || '';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    hush() {
+        if (!this.speakTarget.checked) {
+            this.silence();
+        }
+    }
+
+    silence() {
+        if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            window.speechSynthesis.speak(utterance);
         }
     }
 

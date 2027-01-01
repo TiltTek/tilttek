@@ -85,7 +85,7 @@ final class AccessibleDiceBundleTest extends KernelTestCase
         self::assertStringContainsString('name="dice[count]" value="1" min="1" max="30"', $html);
         self::assertStringContainsString('name="dice[modifier]" value="0" min="-1000" max="1000"', $html);
         self::assertStringContainsString('<output data-tilttek--accessible-dice-bundle--dice-target="expression" for="tilttek-accessible-dice-count tilttek-accessible-dice-modifier">1d6</output>', $html);
-        self::assertMatchesRegularExpression('{<input type="checkbox" data-tilttek--accessible-dice-bundle--dice-target="speak">\s+Lire les résultats à voix haute}', $html);
+        self::assertMatchesRegularExpression('{<input type="checkbox" data-tilttek--accessible-dice-bundle--dice-target="speak" data-action="change->tilttek--accessible-dice-bundle--dice#hush">\s+Lire les résultats à voix haute}', $html);
         self::assertStringContainsString('<button type="submit" class="tilttek-accessible-dice__roll">Lancer les dés</button>', $html);
         self::assertStringContainsString(\sprintf(
             '<div class="tilttek-accessible-dice__result" role="status" aria-live="polite" aria-atomic="true" aria-label="Résultat" data-tilttek--accessible-dice-bundle--dice-target="live">Aelis a lancé. 2d6+1 : %d, %d. Total %d.</div>',
@@ -93,6 +93,6 @@ final class AccessibleDiceBundleTest extends KernelTestCase
             $dice[1]->value,
             $total,
         ), $html);
-        self::assertStringNotContainsString('checked>', substr($html, (int) strpos($html, 'target="speak"'), 40));
+        self::assertStringNotContainsString('checked>', substr($html, (int) strpos($html, 'target="speak"'), 100));
     }
 }

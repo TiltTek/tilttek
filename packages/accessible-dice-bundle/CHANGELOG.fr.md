@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eedabc4329fda796a0e7ecf54c3d234c20cad2ae1cca12f86016088922464179 -->
+<!-- phil-dev source-sha256=09997c0370483b4edda20bf570b6d399b5805927b4b75be7c6517d5ee0a4e2b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/accessible-dice-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Corrigé
+
+- Les jets qui tombent ensemble sont tous annoncés, dans l'ordre : seul le dernier l'était, et les autres n'étaient ni
+  entendus ni montrés. La voix ne coupe plus un résultat pour dire le suivant ; décocher la case la fait taire, comme
+  retirer le formulaire de la page.
+- Le résultat reste quand le formulaire est retiré de la page puis remis aussitôt : sa zone revenait vide.
 
 ## 0.1.10-alpha - 2026-12-29
 
