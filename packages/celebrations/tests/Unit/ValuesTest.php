@@ -351,4 +351,14 @@ final class ValuesTest extends TestCase
     {
         return new Achievement($this->member, 'badges', 'badge', 'badge.first-roll', 'badge.first-roll#1', $earnedAt ?? $this->at, [], $showUntil);
     }
+
+    public function testATextIsComposedBeforeItIsCountedAndKept(): void
+    {
+        $parameters = ['name' => str_repeat("e\u{301}", 100)];
+        $achievement = new Achievement(ResourceReference::of('member', '1'), 'badges', 'badge', 'b', 'o', new DateTimeImmutable('2026-11-27 10:00:00 UTC'), $parameters);
+        self::assertSame(['name' => str_repeat('é', 100)], $achievement->parameters);
+
+        $this->expectException(InvalidCelebration::class);
+        new Achievement(ResourceReference::of('member', '1'), 'badges', 'badge', 'b', 'o', new DateTimeImmutable('2026-11-27 10:00:00 UTC'), ['name' => str_repeat("e\u{301}", 101)]);
+    }
 }

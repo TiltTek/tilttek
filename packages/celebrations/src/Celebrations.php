@@ -52,7 +52,7 @@ final readonly class Celebrations
     /**
      * Keeps an achievement in its member's inbox, pending, or lapsed already when its moment to be shown passed.
      * An achievement told again — same member, source and occurrence — is kept once: the entry kept is returned and
-     * nothing is told. When the member's pending entries reach their bound, the earliest earned lapse; when the inbox
+     * nothing is told. This holds while its entry is in the inbox: once dropped, it is received as new. When the member's pending entries reach their bound, the earliest earned lapse; when the inbox
      * holds more entries than its bound, the first received of the settled ones are dropped.
      */
     public function receive(Achievement $achievement): Entry

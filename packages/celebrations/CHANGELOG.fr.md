@@ -7,6 +7,19 @@ Tous les changements notables de `tilttek/celebrations` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Un paramètre dont les accents sont écrits en deux caractères est composé (NFC) avant d'être compté et gardé : il était
+  refusé avant ses 100 caractères. Exige `symfony/polyfill-intl-normalizer`.
+- Le guide dit de redemander `next()` jusqu'à ce qu'il ne renvoie rien : `remaining` compte les autres groupes, et
+  s'arrêter à zéro laissait les entrées qu'un grand groupe n'avait pas montrées.
+- Le guide dit qu'une réussite n'est gardée une seule fois, et ne reste retirée, que tant que son entrée est dans la
+  boîte.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Ajouté

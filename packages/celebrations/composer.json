@@ -23,12 +23,16 @@
     "require": {
         "php": ">=8.5",
         "phil/resource": "^0.1@dev",
-        "psr/clock": "^1.0"
+        "psr/clock": "^1.0",
+        "symfony/polyfill-intl-normalizer": "^1.43"
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2"
+    },
+    "suggest": {
+        "ext-intl": "Composes the accented letters faster than the polyfill does."
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

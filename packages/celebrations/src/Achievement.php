@@ -52,7 +52,7 @@ final readonly class Achievement
             Text::key($name, 'a parameter');
 
             if (\is_string($value)) {
-                Text::value($value, \sprintf('The parameter "%s"', $name), self::MAX_PARAMETER_LENGTH);
+                $parameters[$name] = Text::value($value, \sprintf('The parameter "%s"', $name), self::MAX_PARAMETER_LENGTH);
             }
         }
 

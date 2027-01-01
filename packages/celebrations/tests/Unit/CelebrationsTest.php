@@ -509,6 +509,35 @@ final class CelebrationsTest extends TestCase
         self::assertSame([1, 2], $this->sequences($this->store->entries('member:1')));
     }
 
+    public function testAskingAgainUntilNoneShowsTheEntriesALargeGroupHid(): void
+    {
+        foreach (range('a', 'k') as $badge) {
+            $this->celebrations->receive($this->badge($this->ada, $badge));
+        }
+
+        $first = $this->celebrations->next($this->ada);
+        self::assertSame(0, $first?->remaining);
+        self::assertSame(10, $this->celebrations->markSeen($this->ada, $first->group->sequences()));
+
+        $second = $this->celebrations->next($this->ada);
+        self::assertSame([11], $second?->group->sequences());
+        $this->celebrations->markSeen($this->ada, [11]);
+        self::assertNull($this->celebrations->next($this->ada));
+    }
+
+    public function testAnAchievementDroppedFromTheInboxIsReceivedAsNew(): void
+    {
+        $celebrations = new Celebrations($this->store, $this->clock, new Limits(pendingPerMember: 1, entriesPerMember: 1));
+        $taken = $this->badge($this->ada, 'taken');
+        $celebrations->receive($taken);
+        $celebrations->withdraw($this->ada, 'badges', 'badge.taken#1');
+        self::assertSame(EntryState::Withdrawn, $celebrations->receive($taken)->state);
+
+        $celebrations->receive($this->badge($this->ada, 'other'));
+
+        self::assertSame(EntryState::Pending, $celebrations->receive($taken)->state);
+    }
+
     private function badge(ResourceReference $member, string $badge, ?string $showFor = null, ?DateTimeImmutable $earnedAt = null): Achievement
     {
         $earnedAt ??= $this->clock->now();

@@ -10,10 +10,11 @@ waits or the member turned celebrations off:
 | `group` | The first pending `Group`: its source, kind, first entries and count |
 | `motion` | The `Motion` the window plays: `Full`, `Reduced` or `None` |
 | `sound` | Whether it plays a sound |
-| `remaining` | How many groups wait after this one |
+| `remaining` | How many other groups wait after this one |
 
-Once the window was shown, the page marks the group seen — `markSeen($member, $celebration->group->sequences())`, or
-`markGroupSeen()` to include the entries it did not show — and asks `next()` again while `remaining` is above zero.
+Once the window was shown, the page marks what it showed — `markSeen($member, $celebration->group->sequences())`, or
+`markGroupSeen()` for the whole group — and asks `next()` again until it returns none. `remaining` counts the other
+groups, not the entries this one did not show.
 
 ## Preferences
 
