@@ -30,6 +30,7 @@ The next version is 0.5.0-alpha.
 
 - `TowerView` no longer gives the totals of a group among the `dice`: `groups` holds each expression with its total and
   its dice, and `loose` the dice rolled outside the groups.
+- The development requirements name `symfony/event-dispatcher-contracts`, which a test uses.
 
 ### Fixed
 
