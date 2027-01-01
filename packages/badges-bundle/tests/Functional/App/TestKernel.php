@@ -11,6 +11,8 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
+use Tilttek\Badges\Contract\ClaimStore;
+use Tilttek\Badges\Store\InMemoryClaimStore;
 use Tilttek\BadgesBundle\Infrastructure\Event\BadgeAwarded;
 use Tilttek\BadgesBundle\Infrastructure\Event\BadgeRevoked;
 
@@ -72,6 +74,7 @@ final class TestKernel extends Kernel
         }
 
         $container->parameters()->set('env(OPEN_BADGES_SEED)', self::SEED);
+        $container->services()->set(ClaimStore::class, InMemoryClaimStore::class)->public();
         $container->services()->set('clock', MockClock::class)->args(['2026-11-07 03:00:00 UTC'])->public();
         $container->services()->set(Recorder::class)->public()->tag('kernel.event_listener', ['event' => BadgeAwarded::class, 'method' => 'awarded'])->tag('kernel.event_listener', ['event' => BadgeRevoked::class, 'method' => 'revoked']);
     }

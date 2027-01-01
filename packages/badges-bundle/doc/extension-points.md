@@ -5,6 +5,7 @@
 | `Tilttek\Badges\Badges` (public) | What the application calls |
 | `Tilttek\Badges\Catalog` (public) | The badges from the configuration; replace it to read them elsewhere |
 | `Tilttek\Badges\Store\ProgressStore`, `AwardStore`, `ProfileStore`, `GrantStore` (public aliases) | The four stores; alias them to the application's own |
+| `Tilttek\Badges\Contract\ClaimStore` | Defined by the application that takes requests and nominations: their export and erasure follow, see [Privacy](privacy.md#requests-and-nominations) |
 | `Tilttek\Badges\Measures` | Defined by the application when a criterion reads a measure |
 | `Tilttek\Badges\BadgeProjection` (public) | The projection, tagged `tilttek_activity.projection` |
 | `Tilttek\BadgesBundle\Infrastructure\OpenBadges\BadgeCredentials` (public) | When Open Badges are enabled and the Uid component installed; built on `Phil\OpenBadges\CredentialIssuer` and `Phil\OpenBadgesBundle\Application\Securing`, which `phil/open-badges-bundle` registers and an application may replace |

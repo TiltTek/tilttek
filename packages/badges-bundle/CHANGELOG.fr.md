@@ -11,6 +11,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.5.0-alpha.
 
+### Sécurité
+
+- Les demandes et les nominations d'un membre partent avec son compte : quand l'application enregistre un
+  `Tilttek\Badges\Contract\ClaimStore`, l'export les énumère, sans nommer personne d'autre, et l'effacement les
+  supprime et retire le nom du membre des décisions qu'il a prises.
+- L'export d'un membre énumère les contributions de son activité aux badges, y compris ceux qu'il n'a pas encore
+  obtenus, avec le code d'un badge caché : l'effacement les supprimait et l'export ne les montrait pas.
+
 ### Modifié
 
 - Exige `tilttek/badges` 0.5, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.

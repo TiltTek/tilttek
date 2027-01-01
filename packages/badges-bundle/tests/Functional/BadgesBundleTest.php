@@ -29,6 +29,9 @@ use Tilttek\Activity\Activity;
 use Tilttek\Activity\Journal;
 use Tilttek\Badges\Award;
 use Tilttek\Badges\Badges;
+use Tilttek\Badges\Claim;
+use Tilttek\Badges\ClaimKind;
+use Tilttek\Badges\Contract\ClaimStore;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\BadgesTables;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalAwardStore;
 use Tilttek\BadgesBundle\Infrastructure\OpenBadges\BadgeCredentials;
@@ -163,15 +166,25 @@ final class BadgesBundleTest extends KernelTestCase
         $member = ResourceReference::of('member', '7');
         $badges->award($member, 'organiser');
         $badges->show($member, 'organiser');
+        $claims = $this->service(ClaimStore::class, ClaimStore::class);
+        $claims->add(new Claim('a1', ClaimKind::Request, 'games', $member, 'I ran it.', new DateTimeImmutable('2026-11-05 20:00:00 UTC')));
+        $this->service(Journal::class, Journal::class)->record(Activity::of('c7', 'member:7', 'news.commented', new DateTimeImmutable('2026-11-05 20:00:00 UTC')));
 
         $export = $this->service(SubjectExport::class, SubjectExport::class)->export(DataSubject::fromString('7'));
         $awards = $export['tilttek_badges']['awards'] ?? null;
         self::assertIsArray($awards);
         self::assertSame(['organiser'], array_column($awards, 'badge'));
+        $contributions = $export['tilttek_badges']['contributions'] ?? null;
+        self::assertIsArray($contributions);
+        self::assertSame(['c7'], array_column($contributions, 'activity'));
+        $requests = $export['tilttek_badges']['requests'] ?? null;
+        self::assertIsArray($requests);
+        self::assertSame(['a1'], array_column($requests, 'id'));
 
         $this->service(SubjectErasure::class, SubjectErasure::class)->erase(DataSubject::fromString('7'));
         self::assertSame(0, $this->service('doctrine.dbal.default_connection', Connection::class)->fetchOne('SELECT COUNT(*) FROM tilttek_badges_award'));
         self::assertTrue($badges->profile($member)->isEmpty());
+        self::assertSame([], $claims->ofMember($member));
     }
 
     /**

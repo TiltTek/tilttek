@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\BadgesBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
 use Override;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
@@ -11,6 +12,11 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tilttek\Badges\Claim;
+use Tilttek\Badges\ClaimKind;
+use Tilttek\Badges\Contribution;
+use Tilttek\Badges\Store\InMemoryClaimStore;
+use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\BadgesBundle\Infrastructure\Privacy\BadgesPrivacy;
 use Tilttek\BadgesBundle\Tests\Unit\Fixture\Kit;
 
@@ -45,6 +51,7 @@ final class BadgesPrivacyTest extends TestCase
             'featured' => [],
             'title' => 'organiser',
             'clients' => ['portfolio'],
+            'contributions' => [],
         ], $export);
 
         $report = $privacy->erase(DataSubject::fromString('7'));
@@ -66,7 +73,7 @@ final class BadgesPrivacyTest extends TestCase
         $badges->show($member, 'organiser');
         $badges->revoke($member, 'organiser');
 
-        self::assertSame(['awards' => [], 'shown' => ['organiser'], 'featured' => [], 'title' => null, 'clients' => []], new BadgesPrivacy($badges, 'member')->export(DataSubject::fromString('9')));
+        self::assertSame(['awards' => [], 'shown' => ['organiser'], 'featured' => [], 'title' => null, 'clients' => [], 'contributions' => []], new BadgesPrivacy($badges, 'member')->export(DataSubject::fromString('9')));
     }
 
     public function testAMemberWhoOnlyShowsOrAllowsIsExported(): void
@@ -77,5 +84,64 @@ final class BadgesPrivacyTest extends TestCase
 
         $badges->grant($member, 'portfolio');
         self::assertSame(['portfolio'], $privacy->export(DataSubject::fromString('8'))['clients'] ?? null);
+    }
+
+    public function testTheProgressTowardsABadgeNotEarnedYetIsExported(): void
+    {
+        $progress = new InMemoryProgressStore();
+        $badges = Kit::badges(progress: $progress);
+        $member = ResourceReference::of('member', '4');
+        $at = new DateTimeImmutable('2026-11-05 20:00:00 UTC');
+        $progress->add(new Contribution('commenter', 'r', $member, 'c1', 1, $at));
+        $progress->add(new Contribution('secret', 'r', $member, 'e1', 1, $at));
+        $privacy = new BadgesPrivacy($badges, 'member');
+
+        self::assertSame([
+            ['badge' => 'commenter', 'path' => 'r', 'member' => 'member:4', 'activity' => 'c1', 'quantity' => 1, 'occurred_at' => '2026-11-05T20:00:00+00:00'],
+            ['badge' => 'secret', 'path' => 'r', 'member' => 'member:4', 'activity' => 'e1', 'quantity' => 1, 'occurred_at' => '2026-11-05T20:00:00+00:00'],
+        ], $privacy->export(DataSubject::fromString('4'))['contributions'] ?? null);
+
+        $privacy->erase(DataSubject::fromString('4'));
+        self::assertSame([], $privacy->export(DataSubject::fromString('4')));
+    }
+
+    public function testTheClaimsLeaveWithTheMemberWithoutNamingAnyoneElse(): void
+    {
+        $claims = new InMemoryClaimStore();
+        $submitted = new DateTimeImmutable('2026-11-05 20:00:00 UTC');
+        $decided = new DateTimeImmutable('2026-11-06 20:00:00 UTC');
+        $member = ResourceReference::of('member', '1');
+        $other = ResourceReference::of('member', '2');
+        $reviewer = ResourceReference::of('member', '9');
+        $claims->add(new Claim('a1', ClaimKind::Request, 'organiser', $member, 'I ran it.', $submitted, evidence: 'media:8812')->refuse($reviewer, $decided, 'Not yet.'));
+        $claims->add(new Claim('n1', ClaimKind::Nomination, 'games', $other, 'A great host.', $submitted, $member));
+        $claims->add(new Claim('n2', ClaimKind::Nomination, 'games', $member, 'So welcoming.', $submitted, $other)->approve($reviewer, $decided));
+        $claims->add(new Claim('a2', ClaimKind::Request, 'organiser', $other, 'I helped.', $submitted)->approve($member, $decided, 'Well done.'));
+        $claims->add(new Claim('a3', ClaimKind::Request, 'organiser', $other, 'I helped again.', $submitted));
+        $privacy = new BadgesPrivacy(Kit::badges(), 'member', $claims);
+
+        self::assertSame([], $privacy->export(DataSubject::fromString('7')));
+
+        $export = $privacy->export(DataSubject::fromString('1'));
+        self::assertSame([
+            'awards' => [],
+            'shown' => [],
+            'featured' => [],
+            'title' => null,
+            'clients' => [],
+            'contributions' => [],
+            'requests' => [['id' => 'a1', 'badge' => 'organiser', 'text' => 'I ran it.', 'evidence' => 'media:8812', 'submitted_at' => '2026-11-05T20:00:00+00:00', 'status' => 'refused', 'decided_at' => '2026-11-06T20:00:00+00:00', 'answer' => 'Not yet.']],
+            'nominations_received' => [['id' => 'n2', 'badge' => 'games', 'text' => 'So welcoming.', 'submitted_at' => '2026-11-05T20:00:00+00:00', 'status' => 'approved', 'decided_at' => '2026-11-06T20:00:00+00:00', 'answer' => null]],
+            'nominations_made' => [['id' => 'n1', 'badge' => 'games', 'text' => 'A great host.', 'submitted_at' => '2026-11-05T20:00:00+00:00', 'status' => 'pending']],
+            'decisions_made' => [['id' => 'a2', 'badge' => 'organiser', 'status' => 'approved', 'decided_at' => '2026-11-06T20:00:00+00:00']],
+        ], $export);
+
+        $report = $privacy->erase(DataSubject::fromString('1'));
+        self::assertSame(ErasureEffect::Deleted, $report->effects['claims'] ?? null);
+        self::assertSame(ErasureEffect::Redacted, $report->effects['claims.reviewer'] ?? null);
+        self::assertCount(6, $report->effects);
+        self::assertSame([], $claims->ofMember($member));
+        self::assertSame('erased:member', $claims->get('a2')?->reviewer?->toString());
+        self::assertSame([], $privacy->export(DataSubject::fromString('1')));
     }
 }

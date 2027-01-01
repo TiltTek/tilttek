@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.0-alpha.
 
+### Security
+
+- A member's requests and nominations leave with their account: when the application registers a
+  `Tilttek\Badges\Contract\ClaimStore`, the export lists them, without naming anyone else, and the erasure deletes
+  them and takes the member's name out of the decisions they made.
+- The export of a member lists the contributions of their activity to the badges, those they have not earned yet
+  included, with the code of a hidden badge: the erasure deleted them and the export did not show them.
+
 ### Changed
 
 - Requires `tilttek/badges` 0.5, the minor version its main branch opens, and no earlier one.

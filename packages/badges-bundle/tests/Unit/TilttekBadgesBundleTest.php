@@ -22,6 +22,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use Tilttek\Badges\BadgeProjection;
 use Tilttek\Badges\Badges;
 use Tilttek\Badges\Catalog;
+use Tilttek\Badges\Contract\ClaimStore;
 use Tilttek\Badges\Evaluator;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Measures;
@@ -102,7 +103,7 @@ final class TilttekBadgesBundleTest extends TestCase
         }
 
         $container = $this->load([]);
-        self::assertEquals([new Reference(Badges::class), 'member'], $container->getDefinition(BadgesPrivacy::class)->getArguments());
+        self::assertEquals([new Reference(Badges::class), 'member', new Reference(ClaimStore::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(BadgesPrivacy::class)->getArguments());
         self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(BadgesPrivacy::class)->getTags());
         self::assertSame('user', $this->load(['privacy' => ['member_kind' => 'user']])->getDefinition(BadgesPrivacy::class)->getArgument(1));
     }
