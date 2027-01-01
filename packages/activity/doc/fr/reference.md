@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20bc7016584783974675df4706c6f4e3a07e629cae344ca2507c991c0eaaa665 -->
+<!-- phil-dev source-sha256=a36960425bb147bd97807f697071cb05aa1e16fe91a20b9f6cb1aa6503a7c3fd -->
 # Référence
 
 | Type | Rôle |
@@ -24,6 +24,7 @@
 | `Projection\ReplayedProjection` | Une projection avertie quand la relecture d'une reconstruction est finie |
 | `Projection\Projector` | Rattrapage, reconstruction et retard d'une projection |
 | `Projection\Checkpoints`, `InMemoryCheckpoints` | L'endroit où chaque projection s'est arrêtée |
+| `Contract\ProjectionLock`, `Projection\NoProjectionLock` | Ce qui sépare deux exécutions d'une projection ; rien, par défaut |
 | `Projection\Projections` | Les projections par nom |
 | `Projection\LiveProjections` | L'observateur qui tient les projections à jour |
 | `Exception\ActivityException` et ses six exceptions | [Exceptions](exceptions.md) |

@@ -18,8 +18,7 @@ others: each is tried, then the first failure comes through.
 
 With `projections: messenger`, each new entry sends, for every projection whose filter reads it, a
 `CatchUpProjection` message on the `projection_bus`; `CatchUpProjectionHandler` catches that projection up. The
-request only writes the entry and sends the message: route the message to an asynchronous transport, consumed by one
-worker so that a projection never runs twice at the same time.
+request only writes the entry and sends the message: route the message to an asynchronous transport.
 
 ```yaml
 # config/packages/messenger.yaml
@@ -56,6 +55,29 @@ Without `symfony/messenger`, `projections: messenger` fails when the container i
 With `projections: manual`, nothing follows the journal as it is written: run `tilttek:activity:catch-up` from a
 scheduled task.
 
+## One run at a time
+
+Two requests, two workers or a command may want to catch up the same projection at the same moment: a lock per
+projection keeps them apart, so that they do not apply the same entries twice. A catch-up that finds another run under
+way applies nothing and returns 0: that run takes up what is left before it ends. A gesture recorded during a long
+rebuild does not wait for it either, and its points come a little later. A rebuild waits for its turn.
+
+The locks are those of `lock_factory`, the `lock.factory` of FrameworkBundle by default. The default store of Symfony
+holds on one server only. With several servers, give a lock store they share, Redis or the database:
+
+```yaml
+# config/packages/lock.yaml
+framework:
+    lock: '%env(LOCK_DSN)%'
+```
+
+- Two applications do not share a lock store, such as the same Redis database: they would hold back each other's
+  projections.
+- A process that dies leaves its lock for five minutes at most; the next catch-up then goes on. One batch lasts less
+  than that: lower `batch_size` for a very slow projection.
+- A transaction the application holds open around the gesture commits after the lock is released: another process may
+  still read the earlier checkpoint. `apply()` tolerates a repeat all the same.
+
 ## Commands
 
 | Command | Does |
@@ -73,5 +95,4 @@ The date of `--since` is in UTC unless it gives an offset, such as `2026-11-01T0
 zone. A rebuild stopped halfway is finished by the next catch-up of the projection, over the same period. The entries the
 projection had not seen yet are handed to it whatever their date; a projection that has seen nothing reads the whole
 journal. An unknown
-projection or a date that does not parse ends the command with an error and changes nothing. Run one catch-up or rebuild
-of a projection at a time.
+projection or a date that does not parse ends the command with an error and changes nothing.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b13f76948e1d66feb3d78a1320311d2269c4ff2999a31b84ea56546b0c15f641 -->
+<!-- phil-dev source-sha256=1f39c84809b508c92c8f2683a6889c287d79cff9c8b61d7c50898f67ecfc183c -->
 # Projections
 
 Une projection est un lecteur du journal qui tient son propre état — les points d'un membre, la progression d'un badge,
@@ -69,7 +69,10 @@ $projector->lag($gamesPlayed);                   // how many positions the journ
   projection qui annonce ce qu'elle dérive attend ce moment, et n'annonce que ce qui a changé. Un rattrapage ordinaire
   ne l'appelle jamais.
 - **Une exécution à la fois.** Deux exécutions de la même projection au même moment appliqueraient deux fois les mêmes
-  entrées : lancez les rattrapages depuis un seul *worker*, ou sous un verrou.
+  entrées : donnez un `ProjectionLock` au projecteur, ou lancez les rattrapages depuis un seul *worker*. Un rattrapage
+  qui trouve une autre exécution en cours n'applique rien et rend 0 : cette exécution reprend ce qui reste avant de
+  finir. Une reconstruction attend son tour. Le verrou ne couvre pas une transaction que l'application garde ouverte
+  autour du geste, validée après la libération du verrou : `apply()` tolère quand même une répétition.
 
 `Checkpoints` garde la position de chaque projection sous son nom ; `InMemoryCheckpoints` est celui en mémoire. Le
 projecteur y garde aussi la reconstruction en cours, sous deux noms à lui par projection reconstruite : `#since:` et

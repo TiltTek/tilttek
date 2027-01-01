@@ -13,8 +13,8 @@ use Tilttek\Activity\Projection\Projector;
  * Handles `CatchUpProjection`: hands the projection the entries after its checkpoint, unless its checkpoint is
  * already at the message's entry or past it. A projection the application no longer has is left alone.
  *
- * Two catch-ups of the same projection at the same time would apply the same entries twice: the transport is consumed
- * by one worker.
+ * The lock of the projector keeps two workers on the same projection apart: the second applies nothing, and the first
+ * takes up the entry of its message.
  */
 final readonly class CatchUpProjectionHandler
 {

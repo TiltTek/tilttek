@@ -20,6 +20,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use Throwable;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Contract\OutOfPlay;
+use Tilttek\Activity\Contract\ProjectionLock;
 use Tilttek\Activity\Exception\InvalidActivity;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\JournalObserver;
@@ -29,6 +30,7 @@ use Tilttek\Activity\OutOfPlayMembers;
 use Tilttek\Activity\Projection\Checkpoints;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\LiveProjections;
+use Tilttek\Activity\Projection\NoProjectionLock;
 use Tilttek\Activity\Projection\Projection;
 use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
@@ -42,6 +44,7 @@ use Tilttek\ActivityBundle\Infrastructure\DependencyInjection\ActivityServices;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\ActivitySchemaListener;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalActivityLog;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalCheckpoints;
+use Tilttek\ActivityBundle\Infrastructure\Lock\SymfonyProjectionLock;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjection;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjectionHandler;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\MessengerProjections;
@@ -65,7 +68,7 @@ final class TilttekActivityBundleTest extends TestCase
         $connection = new Reference('doctrine.dbal.default_connection');
 
         self::assertSame('tilttek_activity', $this->extension()->getAlias());
-        self::assertSame(['service_container', DbalActivityLog::class, DbalCheckpoints::class, ActivitySchemaListener::class, Verbs::class, OutOfPlayMembers::class, Projections::class, Projector::class, Journal::class, LiveProjections::class, NoWebhookConsent::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ExportConfigurationCommand::class, ImportConfigurationCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DbalActivityLog::class, DbalCheckpoints::class, ActivitySchemaListener::class, Verbs::class, OutOfPlayMembers::class, Projections::class, SymfonyProjectionLock::class, Projector::class, Journal::class, LiveProjections::class, NoWebhookConsent::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ExportConfigurationCommand::class, ImportConfigurationCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
         self::assertEquals([$connection, new Reference('clock'), new Definition(DateInterval::class, ['PT10S'])], $container->getDefinition(DbalActivityLog::class)->getArguments());
         self::assertSame([DbalActivityLog::class, true], [(string) $container->getAlias(ActivityLog::class), $container->getAlias(ActivityLog::class)->isPublic()]);
         self::assertEquals([$connection, new Reference('clock')], $container->getDefinition(DbalCheckpoints::class)->getArguments());
@@ -85,7 +88,7 @@ final class TilttekActivityBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(ActivityWebhooks::class));
         self::assertEquals([new TaggedIteratorArgument('tilttek_activity.projection')], $container->getDefinition(Projections::class)->getArguments());
         self::assertTrue($container->getDefinition(Projections::class)->isPublic());
-        self::assertEquals([new Reference(ActivityLog::class), new Reference(Checkpoints::class), 500, new Reference(OutOfPlay::class)], $container->getDefinition(Projector::class)->getArguments());
+        self::assertEquals([new Reference(ActivityLog::class), new Reference(Checkpoints::class), 500, new Reference(OutOfPlay::class), new Reference(ProjectionLock::class)], $container->getDefinition(Projector::class)->getArguments());
         self::assertTrue($container->getDefinition(Projector::class)->isPublic());
         self::assertEquals([new Reference(ActivityLog::class), new Reference('clock'), new Reference(Verbs::class), new TaggedIteratorArgument('tilttek_activity.observer'), new Definition(DateInterval::class, ['P30D']), new Definition(DateInterval::class, ['PT5M']), new Reference(OutOfPlay::class)], $container->getDefinition(Journal::class)->getArguments());
         self::assertTrue($container->getDefinition(Journal::class)->isPublic());
@@ -131,7 +134,7 @@ final class TilttekActivityBundleTest extends TestCase
     {
         $container = $this->load(['store' => 'memory', 'verbs' => ['game.*', 'news.commented'], 'batch_size' => 50, 'projections' => 'manual']);
 
-        self::assertSame(['service_container', InMemoryActivityLog::class, InMemoryCheckpoints::class, Verbs::class, OutOfPlayMembers::class, Projections::class, Projector::class, Journal::class, NoWebhookConsent::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ExportConfigurationCommand::class, ImportConfigurationCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', InMemoryActivityLog::class, InMemoryCheckpoints::class, Verbs::class, OutOfPlayMembers::class, Projections::class, NoProjectionLock::class, Projector::class, Journal::class, NoWebhookConsent::class, CatchUpCommand::class, RebuildCommand::class, StatusCommand::class, ExportConfigurationCommand::class, ImportConfigurationCommand::class, ...$this->privacy()], array_keys($container->getDefinitions()));
         self::assertSame([InMemoryActivityLog::class, true], [(string) $container->getAlias(ActivityLog::class), $container->getAlias(ActivityLog::class)->isPublic()]);
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryActivityLog::class)->getTags());
         self::assertSame(['kernel.reset' => [['method' => 'reset']]], $container->getDefinition(InMemoryCheckpoints::class)->getTags());
@@ -207,6 +210,25 @@ final class TilttekActivityBundleTest extends TestCase
         $this->expectException(InvalidResource::class);
 
         $this->load(['out_of_play' => ['staff']]);
+    }
+
+    public function testTheLockOfTheProjections(): void
+    {
+        $container = $this->load([]);
+        self::assertSame(SymfonyProjectionLock::class, (string) $container->getAlias(ProjectionLock::class));
+        self::assertEquals([new Reference('lock.factory')], $container->getDefinition(SymfonyProjectionLock::class)->getArguments());
+
+        self::assertEquals([new Reference('lock.projections.factory')], $this->load(['lock_factory' => 'lock.projections.factory'])->getDefinition(SymfonyProjectionLock::class)->getArguments());
+
+        foreach ([['lock_factory' => null], ['store' => 'memory'], ['store' => 'memory', 'lock_factory' => 'lock.factory']] as $configuration) {
+            $container = $this->load($configuration);
+            self::assertSame(NoProjectionLock::class, (string) $container->getAlias(ProjectionLock::class));
+            self::assertFalse($container->hasDefinition(SymfonyProjectionLock::class));
+        }
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"" is not the identifier of a service, nor null.');
+        $this->load(['lock_factory' => '']);
     }
 
     #[DataProvider('gapWaits')]

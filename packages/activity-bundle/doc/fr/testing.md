@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7af375498c7abc497e5ddaf76376140a20cf70c6f340f6150fca419a03089e10 -->
+<!-- phil-dev source-sha256=0455f5a47c61406022d58566ee5898fff9f2c68eeea0106294d71d531191a77d -->
 # Tests
 
 ## Les tests du bundle
@@ -13,7 +13,8 @@ bibliothèque compris. Elle vérifie l'instruction d'insertion de chaque platefo
 le module de vie privée et les services que construit la configuration. La suite unitaire envoie aussi les messages des
 projections à un bus qui les consigne et les traite deux fois. La suite fonctionnelle démarre une application avec
 FrameworkBundle, DoctrineBundle sur SQLite et `phil/privacy-bundle`, une fois avec les projections en direct et une
-fois avec les projections par Messenger sur un transport en mémoire. Dans le monodépôt, Infection maintient le bundle à
+fois avec les projections par Messenger sur un transport en mémoire. La suite d'intégration
+lance plusieurs processus qui rattrapent la même projection en même temps, avec et sans le verrou. Dans le monodépôt, Infection maintient le bundle à
 100 % des mutants couverts.
 
 `phil/privacy-bundle` est une intégration facultative, non installée avec le bundle : ses tests, et son bundle dans

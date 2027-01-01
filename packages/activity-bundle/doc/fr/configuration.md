@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f751a43035d76e5aa5552d9d9f1559fb3211c614ca5da965e768fe3974ac309 -->
+<!-- phil-dev source-sha256=9a1e904add0b9f20a0414d1368b5886c8208f4b68056aca95dc35601464897f9 -->
 # Configuration
 
 ```yaml
@@ -13,6 +13,7 @@ tilttek_activity:
         subscriptions: {}      # the receivers told of the gestures of chosen verbs
     gap_wait: PT10S            # how long the reading waits for a position not yet committed
     batch_size: 500            # entries read at a time by a projection, and by the export of a member
+    lock_factory: lock.factory # the locks that keep two runs of a projection apart; ~ for none
     projections: live          # live, messenger or manual
     projection_bus: messenger.bus.default   # the bus of the projections' messages, in messenger mode
     dates:
@@ -33,6 +34,7 @@ tilttek_activity:
 | `webhooks.subscriptions` | `{}` | Par nom : `url`, `secret`, `verbs` et `consent` ([Webhooks](webhooks.md)) |
 | `gap_wait` | `PT10S` | Une durée ISO 8601 : combien de temps la lecture du journal dans la base de données attend une position manquante sous une entrée visible, à partir du moment où cette entrée a été écrite ([Le journal dans la base de données](database.md#dates-et-positions)) |
 | `batch_size` | `500` | Au moins 1 |
+| `lock_factory` | `lock.factory` | Le service du `LockFactory` de Symfony dont les verrous séparent deux exécutions d'une projection ; son magasin est partagé par tous les serveurs ([Projections](projections.md#une-exécution-à-la-fois)) ; `~` pour aucun verrou ; sans effet avec `store: memory` |
 | `projections` | `live` | `live` : chaque nouvelle entrée fait rattraper les projections qui la lisent, dans la même requête ; `messenger` : elle leur envoie un message `CatchUpProjection` ([Projections](projections.md)) ; `manual` : seule `tilttek:activity:catch-up` les fait rattraper |
 | `projection_bus` | `messenger.bus.default` | Le bus de Messenger sur lequel les messages sont envoyés et traités, en mode `messenger` |
 | `dates.past` | `P30D` | Une durée ISO 8601 : un geste daté plus tôt avant l'horloge lève `InvalidActivity` ; `~` lève la borne, pour une application qui importe un historique |

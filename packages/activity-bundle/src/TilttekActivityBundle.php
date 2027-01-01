@@ -114,6 +114,14 @@ final class TilttekActivityBundle extends AbstractBundle
                     ->min(1)
                     ->defaultValue(500)
                 ->end()
+                ->scalarNode('lock_factory')
+                    ->info('The service of the Symfony\Component\Lock\LockFactory whose locks keep two runs of a projection apart, so that they do not apply the same entries twice; its store is one that every process shares. Null for no lock, when the application runs one at a time by itself. Unused with the "memory" store.')
+                    ->defaultValue('lock.factory')
+                    ->validate()
+                        ->ifTrue(static fn (mixed $value): bool => null !== $value && (!\is_string($value) || '' === $value))
+                        ->thenInvalid('%s is not the identifier of a service, nor null.')
+                    ->end()
+                ->end()
                 ->enumNode('projections')
                     ->info('How the projections follow the journal: "live", each new entry catches up those that read it in the same request; "messenger", it sends them a message on the bus; "manual", only the catch-up command does.')
                     ->values([ActivityServices::LIVE, ActivityServices::MESSENGER, ActivityServices::MANUAL])
@@ -165,7 +173,7 @@ final class TilttekActivityBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, verbs: list<string>, rules: array<array-key, array{source: string, min: int, max: int, measure: bool, max_step: ?int}>, out_of_play: list<string>, webhooks: array{bus: string, subscriptions: array<array-key, array{url: string, secret: string, verbs: list<string>, consent: bool}>}, gap_wait: string, batch_size: int, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config */
+        /** @var array{store: string, connection: string, verbs: list<string>, rules: array<array-key, array{source: string, min: int, max: int, measure: bool, max_step: ?int}>, out_of_play: list<string>, webhooks: array{bus: string, subscriptions: array<array-key, array{url: string, secret: string, verbs: list<string>, consent: bool}>}, gap_wait: string, batch_size: int, lock_factory: ?string, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config */
         ActivityServices::register($builder, $config);
 
         // The privacy module, when `phil/privacy-bundle` is installed: a member's activity leaves with their account.

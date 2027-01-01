@@ -64,8 +64,11 @@ $projector->lag($gamesPlayed);                   // how many positions the journ
 - **The end of a rebuild**: a projection that implements `ReplayedProjection` has its `replayed()` called once the
   activities of the rebuild have all been handed again, before those written since it began. One that announces what it
   derives waits until then, and announces only what changed. An ordinary catch-up never calls it.
-- **One run at a time.** Two runs of the same projection at the same moment would apply the same entries twice: run
-  catch-ups from one worker, or under a lock.
+- **One run at a time.** Two runs of the same projection at the same moment would apply the same entries twice: give the
+  projector a `ProjectionLock`, or run catch-ups from one worker. A catch-up that finds another run under way applies
+  nothing and returns 0: that run takes up what is left before it ends. A rebuild waits for its turn. The lock does not
+  cover a transaction the application holds open around the gesture, which commits after the lock is released:
+  `apply()` tolerates a repeat all the same.
 
 `Checkpoints` keeps the position of each projection by its name; `InMemoryCheckpoints` is the one in memory. The projector
 keeps the rebuild under way there too, under two names of its own for each projection rebuilt: `#since:` and `#end:`,

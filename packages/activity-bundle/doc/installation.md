@@ -3,7 +3,9 @@
 ## Requirements
 
 - PHP 8.5 or later, Symfony 8.2.2 (Config and DependencyInjection), Doctrine DBAL 4.6.
-- `tilttek/activity`, `phil/resource` and `psr/clock`, required.
+- `tilttek/activity`, `phil/resource`, `symfony/lock` and `psr/clock`, required.
+- A `lock.factory` service, which FrameworkBundle registers once `symfony/lock` is installed. With several servers, give
+  `framework.lock` a store they share ([Projections](projections.md#one-run-at-a-time)).
 - A `clock` service, which FrameworkBundle registers.
 - Optional: `doctrine/orm` and DoctrineBundle for the tables in the migrations, `symfony/console` for the commands,
   `phil/privacy-bundle` for the export and the erasure of a member.

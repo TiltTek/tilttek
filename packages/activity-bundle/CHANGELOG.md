@@ -19,6 +19,9 @@ The next version is 0.3.1-alpha.
 
 ### Fixed
 
+- Two catch-ups of a projection at the same moment, by two requests, two workers or a command, no longer apply the same
+  entries twice: `lock_factory` names the Symfony lock factory that keeps them apart, `lock.factory` by default.
+  `symfony/lock` is now required. With several servers, give it a store they share.
 - The delivery of a webhook whose entry was erased at the end of the journal is no longer retried forever: the
   transport's `max_retries` applies, and each retry waits `gap_wait`.
 - `tilttek:activity:catch-up` goes on after a projection fails, names it, and ends with an error.

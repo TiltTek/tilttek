@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be0de6fa0b6c162e1e50369e13ff1560e2d42ee368c6c7433f8b59c7738219c2 -->
+<!-- phil-dev source-sha256=f01f505bbe52991903ad411a87f696bd17817a32575c59b511917ed9bfe68477 -->
 # tilttek/activity-bundle
 
 **L'activité des membres d'une application Symfony, enregistrée une seule fois dans la base de données, pour que chaque
@@ -19,7 +19,7 @@ récompensent les gestes, et les projections propres à l'application, lisent le
 Il s'adresse à une application Symfony qui enregistre ce que font ses membres et le récompense par des points, des
 badges, des niveaux, des quêtes ou des classements, à partir d'un seul registre que l'on peut rejouer.
 
-Il exige DependencyInjection et Config de Symfony, Doctrine DBAL, `tilttek/activity`, `phil/resource` et `psr/clock`.
+Il exige DependencyInjection, Config et Lock de Symfony, Doctrine DBAL, `tilttek/activity`, `phil/resource` et `psr/clock`.
 L'ORM, la Console, Messenger, le composant Webhook, YAML et `phil/privacy-bundle` sont facultatifs : l'écouteur du
 schéma, les commandes, les messages des projections, les webhooks, l'import d'une configuration et le module de vie
 privée ne sont enregistrés que s'ils sont installés.

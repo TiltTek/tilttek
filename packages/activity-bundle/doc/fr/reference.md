@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b86ce18db4edd2b83a232114a7680893e5dae2a3202f814c04d9e7b16457a2a2 -->
+<!-- phil-dev source-sha256=c9dbc82bbf1ac52d816495300bee9732cbf673c6005971a8bd322e553d16c25b -->
 # Référence
 
 | Classe | Rôle |
@@ -9,6 +9,7 @@
 | `Infrastructure\Doctrine\ActivitySchemaListener` | Les tables dans le schéma que génère l'ORM |
 | `Infrastructure\Doctrine\DbalActivityLog` | Le journal sur Doctrine DBAL |
 | `Infrastructure\Doctrine\DbalCheckpoints` | Les points de reprise sur Doctrine DBAL |
+| `Infrastructure\Lock\SymfonyProjectionLock` | Le verrou de chaque projection, sur un `LockFactory` de Symfony |
 | `Infrastructure\Messenger\MessengerProjections` | L'observateur qui envoie leurs messages aux projections |
 | `Infrastructure\Messenger\CatchUpProjection` | Le message : le nom d'une projection et la position d'une entrée |
 | `Infrastructure\Messenger\CatchUpProjectionHandler` | Fait rattraper la projection, une seule fois au-delà de son entrée |
@@ -24,3 +25,4 @@
 | `Infrastructure\Webhook\WebhookSubscription` | Un destinataire, son adresse, son secret, ses verbes et son accord |
 | `Infrastructure\Webhook\WebhookConsent`, `NoWebhookConsent` | Si un membre a donné son accord ; personne, par défaut |
 | `Infrastructure\Privacy\ActivityPrivacy` | L'export et l'effacement d'un membre |
+| `Infrastructure\Privacy\WrittenEntries` | Un journal qui remet chaque entrée écrite, sans attendre une position manquante |

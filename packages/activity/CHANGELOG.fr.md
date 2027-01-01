@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cdcc8fb41e5f7aacb60f152368e0f9aad4bff487f8682c089f72b302e04a9373 -->
+<!-- phil-dev source-sha256=1fe015e986468c444665da55181def2955cf4e2cdca153710c91d62bd128480c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,9 @@ La prochaine version est la 0.1.4-alpha.
 ### Ajouté
 
 - `Projection\ReplayedProjection` : une projection avertie quand la relecture d'une reconstruction est finie.
+- `Contract\ProjectionLock`, que `Projector` prend pour chaque projection : deux exécutions au même moment n'appliquent
+  plus deux fois les mêmes entrées. Un rattrapage qui trouve une autre exécution en cours n'applique rien, et celle-ci
+  reprend ses entrées. `Projection\NoProjectionLock`, par défaut, ne retient personne.
 
 ### Corrigé
 

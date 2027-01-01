@@ -17,6 +17,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Webhook\Messenger\SendWebhookMessage;
 use Symfony\Component\Yaml\Yaml;
 use Tilttek\Activity\Contract\OutOfPlay;
+use Tilttek\Activity\Contract\ProjectionLock;
 use Tilttek\Activity\Journal;
 use Tilttek\Activity\JournalObserver;
 use Tilttek\Activity\Log\ActivityLog;
@@ -25,6 +26,7 @@ use Tilttek\Activity\OutOfPlayMembers;
 use Tilttek\Activity\Projection\Checkpoints;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
 use Tilttek\Activity\Projection\LiveProjections;
+use Tilttek\Activity\Projection\NoProjectionLock;
 use Tilttek\Activity\Projection\Projection;
 use Tilttek\Activity\Projection\Projections;
 use Tilttek\Activity\Projection\Projector;
@@ -37,6 +39,7 @@ use Tilttek\ActivityBundle\Infrastructure\Console\StatusCommand;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\ActivitySchemaListener;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalActivityLog;
 use Tilttek\ActivityBundle\Infrastructure\Doctrine\DbalCheckpoints;
+use Tilttek\ActivityBundle\Infrastructure\Lock\SymfonyProjectionLock;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjection;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\CatchUpProjectionHandler;
 use Tilttek\ActivityBundle\Infrastructure\Messenger\MessengerProjections;
@@ -87,7 +90,7 @@ final class ActivityServices
     }
 
     /**
-     * @param array{store: string, connection: string, verbs: list<string>, rules: array<array-key, array{source: string, min: int, max: int, measure: bool, max_step: ?int}>, out_of_play: list<string>, webhooks: array{bus: string, subscriptions: array<array-key, array{url: string, secret: string, verbs: list<string>, consent: bool}>}, gap_wait: string, batch_size: int, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config
+     * @param array{store: string, connection: string, verbs: list<string>, rules: array<array-key, array{source: string, min: int, max: int, measure: bool, max_step: ?int}>, out_of_play: list<string>, webhooks: array{bus: string, subscriptions: array<array-key, array{url: string, secret: string, verbs: list<string>, consent: bool}>}, gap_wait: string, batch_size: int, lock_factory: ?string, projections: string, projection_bus: string, dates: array{past: ?string, ahead: string}, privacy: array{member_kind: string}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -126,8 +129,18 @@ final class ActivityServices
             ->setAutoconfigured(false);
         $container->setAlias(OutOfPlay::class, OutOfPlayMembers::class)->setPublic(true);
         $container->register(Projections::class, Projections::class)->setArguments([new TaggedIteratorArgument(self::PROJECTION_TAG)])->setPublic(true);
+
+        // The journal in memory is the process's own: no other one runs its projections.
+        if (null === $config['lock_factory'] || 'memory' === $config['store']) {
+            $container->register(NoProjectionLock::class, NoProjectionLock::class);
+            $container->setAlias(ProjectionLock::class, NoProjectionLock::class);
+        } else {
+            $container->register(SymfonyProjectionLock::class, SymfonyProjectionLock::class)->setArguments([new Reference($config['lock_factory'])]);
+            $container->setAlias(ProjectionLock::class, SymfonyProjectionLock::class);
+        }
+
         $container->register(Projector::class, Projector::class)
-            ->setArguments([new Reference(ActivityLog::class), new Reference(Checkpoints::class), $config['batch_size'], new Reference(OutOfPlay::class)])
+            ->setArguments([new Reference(ActivityLog::class), new Reference(Checkpoints::class), $config['batch_size'], new Reference(OutOfPlay::class), new Reference(ProjectionLock::class)])
             ->setPublic(true);
         $container->register(Journal::class, Journal::class)
             ->setArguments([new Reference(ActivityLog::class), new Reference('clock'), new Reference(Verbs::class), new TaggedIteratorArgument(self::OBSERVER_TAG),

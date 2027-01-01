@@ -13,6 +13,9 @@ The next version is 0.1.4-alpha.
 ### Added
 
 - `Projection\ReplayedProjection`: a projection told when the replay of a rebuild is over.
+- `Contract\ProjectionLock`, which `Projector` takes for each projection: two runs at the same moment no longer apply the
+  same entries twice. A catch-up that finds another run under way applies nothing, and that run takes up its entries.
+  `Projection\NoProjectionLock`, the default, keeps nobody out.
 
 ### Fixed
 

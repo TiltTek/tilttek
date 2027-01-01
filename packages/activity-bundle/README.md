@@ -16,7 +16,7 @@ the packages that reward gestures, and the application's own projections, read t
 It is for a Symfony application that records what its members do and rewards it with points, badges, levels, quests or
 leaderboards, from one record that can be replayed.
 
-It requires Symfony's DependencyInjection and Config, Doctrine DBAL, `tilttek/activity`, `phil/resource` and
+It requires Symfony's DependencyInjection, Config and Lock, Doctrine DBAL, `tilttek/activity`, `phil/resource` and
 `psr/clock`. The ORM, the Console, Messenger, the Webhook component, YAML and `phil/privacy-bundle` are optional: the
 schema listener, the commands, the projections' messages, the webhooks, the import of a configuration and the privacy
 module are registered only when they are installed.

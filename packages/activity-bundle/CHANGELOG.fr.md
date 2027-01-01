@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad3bdd904ba53820aa1cbc4538183f438b07e7bc1cf59908683e92288cdd58ce -->
+<!-- phil-dev source-sha256=f5644800b1db22c3a61a01785c9591937abe98f45bd111b08a9422917a257c5e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,9 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Corrigé
 
+- Deux rattrapages d'une projection au même moment, par deux requêtes, deux *workers* ou une commande, n'appliquent plus
+  deux fois les mêmes entrées : `lock_factory` nomme la fabrique de verrous de Symfony qui les sépare, `lock.factory` par
+  défaut. `symfony/lock` est maintenant exigé. Avec plusieurs serveurs, donnez-lui un magasin qu'ils partagent.
 - L'envoi d'un webhook dont l'entrée a été effacée à la fin du journal n'est plus repris sans fin : le `max_retries` du
   transport s'applique, et chaque reprise attend `gap_wait`.
 - `tilttek:activity:catch-up` continue après l'échec d'une projection, la nomme et se termine en erreur.
