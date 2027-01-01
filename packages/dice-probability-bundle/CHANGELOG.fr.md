@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=024a40af8895f0d094de2c201d790e6c0383f0b8768472447e27868865316d5e -->
+<!-- phil-dev source-sha256=1d24c6fe4189aa78fc55c88a7182e21557345cdf3e686b6168bf6626648edda0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.2.4-alpha.
 ### Modifié
 
 - Les nombres suivent la langue de la page : `16,67 %` en français.
+- Les dépendances de développement nomment `symfony/translation-contracts`, dont se sert un essai.
 
 ### Corrigé
 

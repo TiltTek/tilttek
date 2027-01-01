@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0496d6b3624451bb022d1245044287078592f7d4d89abace34035e7ed5bf8713 -->
+<!-- phil-dev source-sha256=7c80e1e2bcc0b3b1f822b618cad8f79d9ae53cb3cdc047346d5e0438eb6979f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,7 @@ La prochaine version est la 0.5.0-alpha.
 
 - `TowerView` ne donne plus les sommes d'un groupe parmi les `dice` : `groups` contient chaque expression avec sa somme
   et ses dés, et `loose` les dés lancés hors des groupes.
+- Les dépendances de développement nomment `symfony/event-dispatcher-contracts`, dont se sert un essai.
 
 ### Corrigé
 

@@ -53,7 +53,6 @@ final class CheckTest extends TestCase
         yield 'function outside the sandbox' => [['g' => ['templates' => '{{ random() }}']], ['g:template:0: Function "random" is not allowed.']];
         yield 'test outside the sandbox' => [['g' => ['templates' => '{{ 1 is constant("PHP_EOL") ? 1 }}']], ['g:template:0: Test "constant" is not allowed.']];
         yield 'an expression of too many levels' => [['g' => ['templates' => '{{ 1'.str_repeat('+1', 500).' }}']], ['g:template:0: a template nests at most 500 levels of tags and expressions']];
-        yield 'too many parentheses' => [['g' => ['templates' => '{{ '.str_repeat('(', 32_000).'1'.str_repeat(')', 32_000).' }}']], ['g:template:0: a template nests too many levels to be read']];
         yield 'range' => [['g' => ['templates' => '{% for i in 1..9 %}{% endfor %}']], ['g:template:0: the range operator ".." is not allowed']];
         yield 'unknown list' => [['g' => ['templates' => "{{ pick('nope') }}{{ pick('l') }}"]], ['g:template:0: the list "nope" does not exist']];
         yield 'unknown tag' => [['g' => ['templates' => "{{ pick('l', where: {kind: 1, era: 2, (x): 3}) }}"]], ['g:template:0: no entry of the list "l" has the tag "era"']];
@@ -83,6 +82,24 @@ final class CheckTest extends TestCase
             "{% apply upper %}x{% endapply %}{{ 'x'|capitalize|title|lower|trim|replace({'x': 'y'})|slice(0, 1)|default('z')|upper_first }}",
             "{{ [1]|join|length }}{{ [1]|first }}{{ [1]|last }}{{ -1|abs|round }}{{ 'x'|elide|article|agree|plural }}{{ roll('1d6') }}{{ [] is iterable ? 1 }}{{ x is none ? 1 }}",
         ])]], []];
+    }
+
+    /**
+     * Twig reads nested parentheses by recursion, which fills the stack of PHP under Xdebug only: the template is then
+     * refused as a problem of the catalog, and read otherwise, since parentheses alone add no level.
+     */
+    public function testTooManyParenthesesNeverStopPhp(): void
+    {
+        $template = '{{ '.str_repeat('(', 32_000).'1'.str_repeat(')', 32_000).' }}';
+
+        try {
+            Catalogs::generator(self::LISTS, ['g' => ['templates' => $template]]);
+            $problems = [];
+        } catch (InvalidCatalog $invalidCatalog) {
+            $problems = array_map(static fn (Problem $problem): string => (string) $problem, $invalidCatalog->problems());
+        }
+
+        self::assertContains($problems, [[], ['g:template:0: a template nests too many levels to be read']]);
     }
 
     /**

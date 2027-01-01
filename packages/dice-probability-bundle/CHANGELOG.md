@@ -13,6 +13,7 @@ The next version is 0.2.4-alpha.
 ### Changed
 
 - The numbers follow the language of the page: `16,67 %` in French.
+- The development requirements name `symfony/translation-contracts`, which a test uses.
 
 ### Fixed
 
