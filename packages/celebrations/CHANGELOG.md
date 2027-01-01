@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - A parameter whose accents are written in two characters is composed (NFC) before it is counted and kept: it was

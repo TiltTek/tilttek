@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a761411084a8cc43de19c85fd941b8f2ecbe2b8c447ebdb81a52c9075a4b2427 -->
+<!-- phil-dev source-sha256=09e96faa05208d0bb6d2b2a363fac087233b297d8ee1887cb7ba4af4bc0d964d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `tilttek/looking-for-group-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Exige `phil/matchmaking-bundle` 0.2.1-alpha, sa dernière version de sécurité ; les versions antérieures ne
+  sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-29
 
