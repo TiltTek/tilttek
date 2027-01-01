@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f76b317dcb87f420b0b758e8e32adb1906e91e792d1e2ad0f896f2857e94180 -->
+<!-- phil-dev source-sha256=9764e476af1c362d5879bc87870c720dfd86945c29376ff69b30c2ac2e542c1c -->
 # Projections
 
 Une projection est un lecteur du journal qui tient son propre état — les points d'un membre, la progression d'un badge,
@@ -60,6 +60,10 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
   même période : à partir du dernier lot, ou de la remise à zéro si celle-ci n'était pas finie. D'ici là, `lag()` compte
   ce qui reste. Une projection qui garde en mémoire ce que sa remise à zéro a oublié, pour ne rien annoncer deux fois,
   l'a alors perdu et peut annoncer de nouveau.
+- **La fin d'une reconstruction** : quand une projection implémente `ReplayedProjection`, sa méthode `replayed()` est
+  appelée une fois toutes les activités de la reconstruction remises, avant celles écrites depuis son début. Une
+  projection qui annonce ce qu'elle dérive attend ce moment, et n'annonce que ce qui a changé. Un rattrapage ordinaire
+  ne l'appelle jamais.
 - **Une exécution à la fois.** Deux exécutions de la même projection au même moment appliqueraient deux fois les mêmes
   entrées : lancez les rattrapages depuis un seul *worker*, ou sous un verrou.
 

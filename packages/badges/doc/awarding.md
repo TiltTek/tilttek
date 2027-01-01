@@ -57,7 +57,8 @@ and is given:
 An award withdrawn is always owed the notice of its withdrawal, even when its own notice was not given yet: that notice
 may be under way in another process, and the observer may thus be told of the withdrawal of an award it was never told
 of. Since a notice can be given again after a failure, an observer must be idempotent: it recognises an award by its
-badge, member and number, and does nothing for a notice it has already acted on.
+member and `Award::occurrence()`, and does nothing for a notice it has already acted on. A badge lost and earned again
+keeps its number, and has another occurrence.
 
 ## When a rule changes
 
@@ -66,3 +67,9 @@ when `since` is null — and the awards derived from them, then replays the jour
 again with the same badge, member and number during the rebuild is not told again, unless its first notice was never
 given; an award the new rules no longer give is withdrawn without being told. Awards made by hand are kept. A
 `Measure` is read again as it is when the rebuild runs.
+
+The notices wait for the end of the replay: only the awards that are new are told. A rebuild stopped and taken up by
+another process may tell some again.
+
+An award kept under a new rule may have another cause or moment, hence another occurrence, without being told: if it is
+withdrawn later, an observer no longer recognises the one it was told of.

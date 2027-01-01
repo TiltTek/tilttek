@@ -21,6 +21,15 @@ The next version is 0.5.0-alpha.
   `SECRET-1`, `SECRET-2`… stand for these badges among the missing ones and in the definition of the set, and
   `BadgeSets::isSecret()` tells them apart. `overview()` leaves out a set whose badges are all hidden and not earned. See
   [Hidden badges](doc/sets.md#hidden-badges).
+- `Badges::erase()` withdraws the consents and the profile first: an erasure stopped halfway left the applications the
+  member had allowed able to read their badges until it was taken up.
+- `Badges::readFor()` leaves the draft badges out: an application a member of the team had allowed could read the code
+  of a badge not yet published.
+- **Breaking:** `Claims::approve()` and `Claims::refuse()` raise `ClaimRefused` when the reviewer is the candidate or
+  the nominator: another person decides.
+- Two gestures at the same moment no longer show again a badge the member has just hidden: `show()`, `hide()`,
+  `feature()` and `entitle()` change the profile in one step. **Breaking** for a store of your own: `ProfileStore`
+  declares `update()`.
 
 ### Added
 
@@ -33,11 +42,23 @@ The next version is 0.5.0-alpha.
 - **Breaking:** `ProgressStore` gains `ofMember()`; `Badges::contributions()` and `Contribution::toArray()` are new.
 - **Breaking:** `Contribution` carries a `mark`, and the store keeps it; `ProgressStore` and `Criterion\Reading` gain
   `distinct()`.
+- **Breaking:** `GrantStore` gains `grants()`, the consents with their dates; `Badges::grants()` reads them. A consent
+  given again keeps its first date in memory too.
 
 ### Fixed
 
 - `Claims::pending()` starts again from the oldest claim when the one it is asked to follow was erased: the queue no
   longer looks finished.
+- A claim is approved with its award or not at all: when the last place went meanwhile, or the process stopped, the
+  claim stayed approved and the member never got the badge. **Breaking** for a store of your own: `ClaimStore` declares
+  `decideWith()`.
+- A badge both limited and opened against points takes the member's place before it spends: when the last place went
+  meanwhile, the points were spent and no badge given.
+- A badge withdrawn and earned again can be told from the first time: `Award::occurrence()` names each award, and an
+  observer recognises a notice by it. By badge, member and number, as the guide said, it took the new award for the old
+  one and did nothing.
+- A rebuild tells only what it changed: a badge lost and earned again, or a repeatable badge one of whose awards had
+  been cancelled, was told as withdrawn and earned once more at each rebuild. `tilttek/activity` 0.1.4 is now required.
 
 ## 0.4.2-alpha - 2026-12-29
 

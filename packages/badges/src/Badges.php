@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Badges;
 
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Tilttek\Badges\Contract\Holders;
@@ -214,7 +215,8 @@ final readonly class Badges
      */
     public function show(ResourceReference $member, string $code): void
     {
-        $this->profiles->save($this->profiles->get($member)->show($this->earned($member, $code)));
+        $earned = $this->earned($member, $code);
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->show($earned));
     }
 
     /**
@@ -222,7 +224,7 @@ final readonly class Badges
      */
     public function hide(ResourceReference $member, string $code): void
     {
-        $this->profiles->save($this->profiles->get($member)->hide($code));
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->hide($code));
     }
 
     /**
@@ -239,7 +241,8 @@ final readonly class Badges
             throw InvalidBadge::because(\sprintf('A showcase holds at most %d badges; %d were chosen.', $this->showcaseSize, \count($codes)));
         }
 
-        $this->profiles->save($this->profiles->get($member)->feature(array_map(fn (string $code): string => $this->earned($member, $code), $codes)));
+        $earned = array_map(fn (string $code): string => $this->earned($member, $code), $codes);
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->feature($earned));
     }
 
     /**
@@ -250,7 +253,8 @@ final readonly class Badges
      */
     public function entitle(ResourceReference $member, ?string $code): void
     {
-        $this->profiles->save($this->profiles->get($member)->entitle(null === $code ? null : $this->earned($member, $code)));
+        $earned = null === $code ? null : $this->earned($member, $code);
+        $this->profiles->update($member, static fn (Profile $profile): Profile => $profile->entitle($earned));
     }
 
     /**
@@ -312,7 +316,17 @@ final readonly class Badges
     }
 
     /**
-     * The member's awards, read by another application with their consent.
+     * The moment the member allowed each application, by its name.
+     *
+     * @return array<string, DateTimeImmutable>
+     */
+    public function grants(ResourceReference $member): array
+    {
+        return $this->grants->grants($member);
+    }
+
+    /**
+     * The member's awards, read by another application with their consent; the draft badges are left out.
      *
      * @return list<Award>
      *
@@ -324,7 +338,12 @@ final readonly class Badges
             throw AccessDenied::to($client, $member->toString());
         }
 
-        return $this->awards->of($member);
+        $catalog = $this->catalog();
+
+        return array_values(array_filter(
+            $this->awards->of($member),
+            static fn (Award $award): bool => !$catalog->has($award->badge) || !$catalog->get($award->badge)->draft,
+        ));
     }
 
     /**
@@ -343,12 +362,11 @@ final readonly class Badges
      */
     public function erase(ResourceReference $member): Erasure
     {
-        return new Erasure(
-            $this->awards->eraseMember($member),
-            $this->progress->eraseMember($member),
-            $this->grants->eraseMember($member),
-            $this->profiles->erase($member),
-        );
+        // What lets others read goes first: an erasure stopped halfway leaves nothing open.
+        $grants = $this->grants->eraseMember($member);
+        $profile = $this->profiles->erase($member);
+
+        return new Erasure($this->awards->eraseMember($member), $this->progress->eraseMember($member), $grants, $profile);
     }
 
     /**

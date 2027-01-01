@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\AdventCalendarBundle\Infrastructure\Http;
 
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -15,6 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Tilttek\AdventCalendar\AdventCalendar;
 use Tilttek\AdventCalendar\BoxState;
 use Tilttek\AdventCalendar\BoxView;
@@ -62,6 +64,7 @@ final readonly class CalendarController
         private string $layout,
         private bool $celebrate,
         private string $effect,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -91,8 +94,8 @@ final readonly class CalendarController
 
         try {
             $opened = $this->advent->open($entry->calendar, $member, $day);
-        } catch (BoxNotOpenable $boxNotOpenable) {
-            return $this->refused($request, $entry, $member, $day, $boxNotOpenable);
+        } catch (BoxNotOpenable) {
+            return $this->refused($request, $entry, $member, $day);
         }
 
         $celebrate = $this->celebrations->take($entry->calendar->id, $member->toString(), $day);
@@ -112,15 +115,30 @@ final readonly class CalendarController
         return $this->negotiated($this->private(new RedirectResponse($this->urls->generate(self::SCREEN, $parameters).'#tilttek-advent-calendar-box-'.$day, Response::HTTP_SEE_OTHER)));
     }
 
-    private function refused(Request $request, CalendarEntry $entry, ResourceReference $member, int $day, BoxNotOpenable $refusal): Response
+    private function refused(Request $request, CalendarEntry $entry, ResourceReference $member, int $day): Response
     {
         $box = $this->advent->box($entry->calendar, $member, $day);
 
         if ('json' === $request->getPreferredFormat()) {
-            return $this->negotiated($this->private(new JsonResponse(['day' => $day, 'state' => $box->state->value, 'error' => $refusal->getMessage()], Response::HTTP_CONFLICT)));
+            return $this->negotiated($this->private(new JsonResponse(['day' => $day, 'state' => $box->state->value, 'error' => $this->reason($entry, $box)], Response::HTTP_CONFLICT)));
         }
 
         return $this->negotiated($this->render($entry, $this->advent->boxes($entry->calendar, $member), true, null, $box, Response::HTTP_CONFLICT));
+    }
+
+    /**
+     * Why the box may not be opened now, in the visitor's language. A message is given only the date it says: ICU cannot
+     * format one it is given and does not use. Noon is the server's, whose timezone the message formats the date in.
+     */
+    private function reason(CalendarEntry $entry, BoxView $box): string
+    {
+        $dates = match ($box->state) {
+            BoxState::Locked => ['opens' => new DateTimeImmutable($box->date.' 12:00')],
+            BoxState::Missed => ['last' => new DateTimeImmutable($box->window->until->setTimezone($entry->calendar->timezone)->modify('-1 day')->format('Y-m-d').' 12:00')],
+            BoxState::Openable, BoxState::Opened => [],
+        };
+
+        return $this->translator->trans('calendar.refused.'.$box->state->value, $dates, 'tilttek_advent_calendar');
     }
 
     /**
@@ -136,6 +154,7 @@ final readonly class CalendarController
             'member' => $member,
             'celebration' => $this->celebrate ? ['effect' => $this->effect, 'box' => $celebrated] : null,
             'refused' => $refused,
+            'reason' => $refused instanceof BoxView ? $this->reason($entry, $refused) : null,
         ]), $status));
     }
 

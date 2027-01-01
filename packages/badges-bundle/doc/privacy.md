@@ -6,6 +6,8 @@ The data subject 44 is the member `member:44` — the kind is `privacy.member_ki
 **The export** lists the member's awards, the badges they show, their showcase, their title, the applications they
 allowed to read their badges and the contributions of their activity; nothing when the member has none of them.
 
+`grants` holds each application the member allows, with the date of the consent.
+
 `contributions` holds what each activity brought to each badge: its criterion, quantity and moment. The badges not
 earned yet are there, with the code of a hidden one: these are the member's data. A `measure` criterion keeps nothing:
 its value is the application's to export.

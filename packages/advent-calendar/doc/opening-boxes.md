@@ -12,7 +12,8 @@ $opened = $advent->open($calendar, $member, 3);
 - A box already opened answers its first opening, with `first` false, whatever the moment: even after the calendar
   closes, a member sees what their box held. The surprise is kept with the opening: a calendar changed or scheduled
   again later never shows its new surprise through an old opening. An opening kept before 0.3, without its surprise,
-  stays `Locked` until the box's current window starts, and `open()` throws `BoxNotOpenable` until then.
+  stays `Locked` until the box's current window starts, and `open()` throws `BoxNotOpenable` until then. It then shows
+  the calendar's current surprise, which may differ from the one the member received.
 - A box never opened opens when its window contains the clock's moment. Before its day, `open()` throws
   `BoxNotOpenable` with the moment it opens; after its window, `BoxNotOpenable` with the moment it closed.
 - A day the calendar has no box for throws `InvalidCalendar` before the store is read.
@@ -48,8 +49,8 @@ without an exception. When a listener throws, the opening stays undelivered, the
 the calendar are told all the same, and the first exception is thrown again at the end. The next `open()` of the
 calendar by the member — the same box again, or another — tells it again, and `$advent->deliver($calendar, $member)`
 resumes without opening anything, returning how many openings it settled. An opening of a day the calendar no longer
-holds is let go without the listeners; one kept without its surprise waits for the box's current window. Since an
-opening may thus be told twice, a listener is idempotent: it grants once per `idempotencyKey()`.
+holds is told with the surprise it kept; one kept without its surprise waits for its day and the box's current window.
+Since an opening may thus be told twice, a listener is idempotent: it grants once per `idempotencyKey()`.
 
 ## The boxes a member sees
 

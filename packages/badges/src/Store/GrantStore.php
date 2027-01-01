@@ -13,7 +13,7 @@ use Phil\Resource\ResourceReference;
 interface GrantStore
 {
     /**
-     * Keeps the consent; given again, it stays given.
+     * Keeps the consent; given again, it stays given, with its first date.
      */
     public function grant(ResourceReference $member, string $client, DateTimeImmutable $at): void;
 
@@ -30,6 +30,13 @@ interface GrantStore
      * @return list<string>
      */
     public function clients(ResourceReference $member): array;
+
+    /**
+     * The moment each application was allowed, by its name, in the order of the names.
+     *
+     * @return array<string, DateTimeImmutable>
+     */
+    public function grants(ResourceReference $member): array;
 
     /**
      * @return int how many consents of the member were removed

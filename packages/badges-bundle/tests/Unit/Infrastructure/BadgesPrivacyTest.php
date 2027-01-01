@@ -16,6 +16,7 @@ use Tilttek\Badges\Claim;
 use Tilttek\Badges\ClaimKind;
 use Tilttek\Badges\Contribution;
 use Tilttek\Badges\Store\InMemoryClaimStore;
+use Tilttek\Badges\Store\InMemoryGrantStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\BadgesBundle\Infrastructure\Privacy\BadgesPrivacy;
 use Tilttek\BadgesBundle\Tests\Unit\Fixture\Kit;
@@ -51,6 +52,7 @@ final class BadgesPrivacyTest extends TestCase
             'featured' => [],
             'title' => 'organiser',
             'clients' => ['portfolio'],
+            'grants' => [['client' => 'portfolio', 'granted_at' => '2026-11-07T12:00:00+00:00']],
             'contributions' => [],
         ], $export);
 
@@ -73,7 +75,7 @@ final class BadgesPrivacyTest extends TestCase
         $badges->show($member, 'organiser');
         $badges->revoke($member, 'organiser');
 
-        self::assertSame(['awards' => [], 'shown' => ['organiser'], 'featured' => [], 'title' => null, 'clients' => [], 'contributions' => []], new BadgesPrivacy($badges, 'member')->export(DataSubject::fromString('9')));
+        self::assertSame(['awards' => [], 'shown' => ['organiser'], 'featured' => [], 'title' => null, 'clients' => [], 'grants' => [], 'contributions' => []], new BadgesPrivacy($badges, 'member')->export(DataSubject::fromString('9')));
     }
 
     public function testAMemberWhoOnlyShowsOrAllowsIsExported(): void
@@ -84,6 +86,14 @@ final class BadgesPrivacyTest extends TestCase
 
         $badges->grant($member, 'portfolio');
         self::assertSame(['portfolio'], $privacy->export(DataSubject::fromString('8'))['clients'] ?? null);
+    }
+
+    public function testTheDateOfAConsentIsExportedInUtc(): void
+    {
+        $grants = new InMemoryGrantStore();
+        $grants->grant(ResourceReference::of('member', '8'), 'portfolio', new DateTimeImmutable('2026-11-05 20:00:00 America/Toronto'));
+
+        self::assertSame([['client' => 'portfolio', 'granted_at' => '2026-11-06T01:00:00+00:00']], new BadgesPrivacy(Kit::badges(grants: $grants), 'member')->export(DataSubject::fromString('8'))['grants'] ?? null);
     }
 
     public function testTheProgressTowardsABadgeNotEarnedYetIsExported(): void
@@ -129,6 +139,7 @@ final class BadgesPrivacyTest extends TestCase
             'featured' => [],
             'title' => null,
             'clients' => [],
+            'grants' => [],
             'contributions' => [],
             'requests' => [['id' => 'a1', 'badge' => 'organiser', 'text' => 'I ran it.', 'evidence' => 'media:8812', 'submitted_at' => '2026-11-05T20:00:00+00:00', 'status' => 'refused', 'decided_at' => '2026-11-06T20:00:00+00:00', 'answer' => 'Not yet.']],
             'nominations_received' => [['id' => 'n2', 'badge' => 'games', 'text' => 'So welcoming.', 'submitted_at' => '2026-11-05T20:00:00+00:00', 'status' => 'approved', 'decided_at' => '2026-11-06T20:00:00+00:00', 'answer' => null]],

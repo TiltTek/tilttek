@@ -39,7 +39,8 @@ Every class of the bundle, with its role. The services are registered under thei
 | `Infrastructure\Doctrine\OpeningsSchemaListener` | Adds the table of the openings to the schema the ORM generates. |
 | `Infrastructure\Memory\InMemoryOpenings` | The openings in memory, for tests; emptied after each request. |
 | `Infrastructure\EventListener\CelebrationListener` | Keeps each first opening `BoxOpened` tells for the screen. |
-| `Infrastructure\Form\CalendarType` | The form of a calendar, on a `CalendarRecord`. |
+| `Infrastructure\Form\CalendarType` | The form of a calendar, on a `CalendarData`. |
+| `Infrastructure\Form\CalendarData` | The fields of the form: `of()` copies a record, `applyTo()` writes them back to it, `toRecord()` gives a new one. |
 | `Infrastructure\Form\SurpriseType` | The form of one box's surprise. |
 | `Infrastructure\Http\CalendarController` | The screen of a calendar and the opening of a box. |
 | `Infrastructure\Console\ListCalendarsCommand` | `tilttek:advent-calendar:list`. |

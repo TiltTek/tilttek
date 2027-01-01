@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d494dfae4739442a859fa97fb2eb1bf2fc71e028ad07416d7bbb4ef16208ac8 -->
+<!-- phil-dev source-sha256=f7d052a9a4cd8ce84ff29c3d0cc09083530ac1fef2bef6d026e1237fdb42d9a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.5.0-alpha.
   supprime et retire le nom du membre des décisions qu'il a prises.
 - L'export d'un membre énumère les contributions de son activité aux badges, y compris ceux qu'il n'a pas encore
   obtenus, avec le code d'un badge caché : l'effacement les supprimait et l'export ne les montrait pas.
+- Le profil est verrouillé pendant qu'un membre change ce qu'il montre : un badge caché dans un onglet ne revient plus
+  par un autre.
 
 ### Ajouté
 
@@ -40,6 +42,7 @@ La prochaine version est la 0.5.0-alpha.
   `Team` et `Holders` arrivent maintenant aux badges quand l'application les enregistre.
 - Dans la vue d'ensemble, chaque barre de progression porte le nom de son badge pour un lecteur d'écran, et un badge
   obtenu le dit en mots, en anglais et en français, et non plus seulement par une classe ou « ×2 ».
+- L'export d'un membre dit quand il a autorisé chaque application, sous `grants`.
 
 ## 0.4.0-alpha - 2026-12-29
 

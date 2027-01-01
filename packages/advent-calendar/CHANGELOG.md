@@ -6,6 +6,17 @@ All notable changes to `tilttek/advent-calendar` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Fixed
+
+- A box opened before its calendar was shortened still brings its surprise when the first listener failed: the opening
+  was marked delivered and `BoxOpened` never dispatched. A listener may thus be told of a day the calendar no longer
+  holds.
+- The guide says that an opening kept before 0.3 shows the calendar's current surprise, not always the one received.
+
 ## 0.3.0-alpha - 2026-12-22
 
 ### Security

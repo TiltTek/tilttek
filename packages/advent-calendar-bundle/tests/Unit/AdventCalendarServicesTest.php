@@ -90,6 +90,7 @@ final class AdventCalendarServicesTest extends TestCase
             'base.html.twig',
             false,
             'confetti',
+            new Reference('translator'),
         ], $controller->getArguments());
     }
 

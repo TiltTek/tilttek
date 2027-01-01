@@ -10,6 +10,7 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tilttek\Badges\Award;
 use Tilttek\Badges\Badges;
 use Tilttek\Badges\Catalog;
 use Tilttek\Badges\Claim;
@@ -29,6 +30,7 @@ use Tilttek\Badges\Store\InMemoryHolders;
 use Tilttek\Badges\Store\InMemoryProfileStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\Badges\Tests\Unit\Fixture\Clock;
+use Tilttek\Badges\Tests\Unit\Fixture\Counted;
 use Tilttek\Badges\Tests\Unit\Fixture\RacingClaimStore;
 
 #[CoversClass(Claims::class)]
@@ -112,14 +114,49 @@ final class ClaimsTest extends TestCase
         $claim = $this->claims->request($this->member('1'), 'gm', 'Mine.');
         $racing = new Claims($this->badges, new RacingClaimStore($this->store), $this->clock);
 
-        try {
-            $racing->approve($claim->id, $this->member('9'));
-            self::fail('The second decision was kept.');
-        } catch (InvalidBadge $invalidBadge) {
-            self::assertSame(\sprintf('The claim "%s" was decided by someone else first.', $claim->id), $invalidBadge->getMessage());
+        foreach ([fn (): Award => $racing->approve($claim->id, $this->member('9')), fn (): Claim => $racing->refuse($claim->id, $this->member('9'), 'No.')] as $decide) {
+            try {
+                $decide();
+                self::fail('The second decision was kept.');
+            } catch (InvalidBadge $invalidBadge) {
+                self::assertSame(\sprintf('The claim "%s" was decided by someone else first.', $claim->id), $invalidBadge->getMessage());
+            }
         }
 
         self::assertFalse($this->badges->has($this->member('1'), 'gm'));
+    }
+
+    /**
+     * @return iterable<string, array{bool, string}>
+     */
+    public static function interestedReviewers(): iterable
+    {
+        yield 'the member who requests' => [false, '1'];
+        yield 'the member nominated' => [true, '1'];
+        yield 'the nominator' => [true, '2'];
+    }
+
+    #[DataProvider('interestedReviewers')]
+    public function testNoOneDecidesOnTheirOwnClaim(bool $nomination, string $reviewer): void
+    {
+        $claim = $nomination
+            ? $this->claims->nominate($this->member('2'), $this->member('1'), 'host', 'A great host.')
+            : $this->claims->request($this->member('1'), 'gm', 'I ran my first game.');
+        $refused = 0;
+
+        foreach ([fn (): Award => $this->claims->approve($claim->id, $this->member($reviewer)), fn (): Claim => $this->claims->refuse($claim->id, $this->member($reviewer), 'No.')] as $decide) {
+            try {
+                $decide();
+            } catch (ClaimRefused $claimRefused) {
+                self::assertSame('A member does not decide on a claim they made or that is about them: another person does.', $claimRefused->getMessage());
+                ++$refused;
+            }
+        }
+
+        self::assertSame(2, $refused);
+        self::assertTrue($this->store->get($claim->id)?->isPending());
+        self::assertFalse($this->badges->has($this->member('1'), $claim->badge));
+        self::assertSame($claim->badge, $this->claims->approve($claim->id, $this->member('9'))->badge);
     }
 
     public function testAnUnknownClaim(): void
@@ -140,6 +177,29 @@ final class ClaimsTest extends TestCase
         } catch (LimitReached) {
             self::assertTrue($this->store->get($claim->id)?->isPending());
         }
+    }
+
+    public function testAnApprovalWhoseLastPlaceWentMeanwhileLeavesTheClaimPending(): void
+    {
+        $progress = new InMemoryProgressStore();
+        $holders = new Counted([1, 1, 2]);
+        $catalog = Catalog::fromArray(['duo' => ['limit' => 2, 'requestable' => true, 'criterion' => ['manual' => true]]]);
+        $badges = new Badges(new Evaluator($catalog, $progress), $progress, new InMemoryAwardStore(), new InMemoryProfileStore(), new InMemoryGrantStore(), $this->clock, holders: $holders);
+        $claims = new Claims($badges, $this->store, $this->clock);
+        $claim = $claims->request($this->member('1'), 'duo', 'I was there.');
+
+        try {
+            $claims->approve($claim->id, $this->member('9'));
+            self::fail('A badge kept for two went to three.');
+        } catch (LimitReached) {
+        }
+
+        self::assertEquals($claim, $this->store->get($claim->id));
+        self::assertFalse($badges->has($this->member('1'), 'duo'));
+
+        $holders->counts = [1];
+        self::assertSame('claim:'.$claim->id, $claims->approve($claim->id, $this->member('9'))->cause);
+        self::assertSame(ClaimStatus::Approved, $this->store->get($claim->id)?->status);
     }
 
     public function testANominationByAPeer(): void

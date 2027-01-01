@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bac400327066047eff26aad5209e7c958a31ecd52329761f1c0f6209db3dda2e -->
+<!-- phil-dev source-sha256=697ada75e23d46d472ca42972b317e33c1cb007c1fb6b288da825987e88e54eb -->
 # Attribuer à partir de l'activité
 
 Le bundle enregistre `Tilttek\Badges\BadgeProjection` avec l'étiquette `tilttek_activity.projection` :
@@ -18,7 +18,8 @@ un badge révocable, il reçoit `BadgeRevoked`. Les deux portent l'`Award` et le
 Un événement est réparti au moins une fois : quand un écouteur échoue, l'attribution garde son avis dû, et l'événement
 est réparti de nouveau quand l'entrée est remise à la projection — la requête répétée, ou le rattrapage suivant —, avant
 la prochaine activité du membre, ou par `BadgeProjection::deliver($member)`. Un écouteur doit donc être idempotent : il
-reconnaît une attribution à son badge, son membre et son numéro.
+reconnaît une attribution à son membre et à `Award::occurrence()`. Un badge perdu puis regagné garde son numéro, et a
+une autre occurrence.
 
 ```php
 #[AsEventListener]
@@ -38,6 +39,9 @@ Une attribution faite à la main ne répartit rien : l'application qui la fait e
 Quand le critère d'un badge change, reconstruisez la projection avec la commande de `tilttek/activity-bundle` sur la
 période qui a changé : les contributions et les attributions qui en découlent sont oubliées et le journal est rejoué.
 Les attributions gagnées de nouveau ne répartissent aucun événement ; les attributions faites à la main sont gardées.
+
+Les avis attendent la fin de la relecture : seules les attributions nouvelles sont annoncées. Une reconstruction arrêtée
+puis reprise par un autre processus peut en annoncer de nouveau.
 
 ## Mesures
 

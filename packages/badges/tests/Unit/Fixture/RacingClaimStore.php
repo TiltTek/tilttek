@@ -6,6 +6,7 @@ namespace Tilttek\Badges\Tests\Unit\Fixture;
 
 use Override;
 use Phil\Resource\ResourceReference;
+use Tilttek\Badges\Award;
 use Tilttek\Badges\Claim;
 use Tilttek\Badges\Contract\ClaimStore;
 
@@ -35,6 +36,12 @@ final readonly class RacingClaimStore implements ClaimStore
     public function decide(Claim $claim): bool
     {
         return false;
+    }
+
+    #[Override]
+    public function decideWith(Claim $claim, callable $award): ?Award
+    {
+        return null;
     }
 
     #[Override]

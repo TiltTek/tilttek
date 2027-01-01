@@ -6,6 +6,14 @@ All notable changes to `tilttek/activity` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Added
+
+- `Projection\ReplayedProjection`: a projection told when the replay of a rebuild is over.
+
 ## 0.1.3-alpha - 2026-12-29
 
 ### Fixed

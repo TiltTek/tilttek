@@ -26,6 +26,9 @@ A badge with a price is not repeatable. The application gives a `Contract\Wallet
 reads `Points::earned()` over the earning rules that count, and `spend()` calls `Points::spend()` and answers false on
 `InsufficientPoints`. Neither transfers from other members nor refunds count as earned.
 
+When the badge also has a limit, the place is taken first and given back if the points are missing. A process stopped
+in between leaves the badge without the spending, never the reverse.
+
 ## For the first members
 
 A limit keeps a badge for its first members — the hundred founders of a site, announced as such. Whether a site has

@@ -56,6 +56,9 @@ $projector->lag($gamesPlayed);                   // how many entries were writte
 - **A rebuild stopped halfway** — a crash, a deployment — is finished by the next catch-up, over the same period: from
   the last batch, or from the reset when it did not end. Until then `lag()` counts what is left. A projection that keeps
   in memory what its reset forgot, to announce nothing twice, has lost it by then, and may announce again.
+- **The end of a rebuild**: a projection that implements `ReplayedProjection` has its `replayed()` called once the
+  activities of the rebuild have all been handed again, before those written since it began. One that announces what it
+  derives waits until then, and announces only what changed. An ordinary catch-up never calls it.
 - **One run at a time.** Two runs of the same projection at the same moment would apply the same entries twice: run
   catch-ups from one worker, or under a lock.
 

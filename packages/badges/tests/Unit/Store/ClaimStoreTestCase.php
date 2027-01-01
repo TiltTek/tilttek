@@ -7,6 +7,8 @@ namespace Tilttek\Badges\Tests\Unit\Store;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Tilttek\Badges\Award;
 use Tilttek\Badges\Claim;
 use Tilttek\Badges\ClaimKind;
 use Tilttek\Badges\Contract\ClaimStore;
@@ -31,6 +33,35 @@ abstract class ClaimStoreTestCase extends TestCase
         self::assertFalse($store->decide($claim->refuse($this->member('9'), new DateTimeImmutable('2026-11-08 10:00:00 UTC'), 'No.')));
         self::assertFalse($store->decide($this->request('zz', '1', 'gm')->approve($this->member('9'), new DateTimeImmutable('2026-11-08 10:00:00 UTC'))));
         self::assertEquals($approved, $store->get('a1'));
+    }
+
+    public function testADecisionIsKeptWithItsAwardOrNotAtAll(): void
+    {
+        $store = $this->store();
+        $claim = $this->request('a1', '1', 'gm');
+        $store->add($claim);
+        $at = new DateTimeImmutable('2026-11-08 10:00:00 UTC');
+        $approved = $claim->approve($this->member('9'), $at);
+        $failure = new RuntimeException('The last place went.');
+
+        try {
+            $store->decideWith($approved, static fn (): Award => throw $failure);
+            self::fail('The award did not fail.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
+        }
+
+        self::assertEquals($claim, $store->get('a1'));
+        self::assertSame(['a1'], $this->ids($store->pending(null, 10)));
+
+        $award = new Award('gm', $this->member('1'), 1, $at, 'claim:a1', true);
+        self::assertSame($award, $store->decideWith($approved, static fn (): Award => $award));
+        self::assertEquals($approved, $store->get('a1'));
+
+        $never = static fn (): Award => throw new RuntimeException('Called for a claim already decided.');
+        self::assertNull($store->decideWith($approved, $never));
+        self::assertNull($store->decideWith($this->request('zz', '1', 'gm')->approve($this->member('9'), $at), $never));
+        self::assertNull($store->get('zz'));
     }
 
     public function testThePendingClaimsComeOldestFirstByPage(): void

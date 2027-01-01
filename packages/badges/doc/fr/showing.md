@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74d87eda100f672192ba17e1d24047690bb463a8f85d44b7db9f9552424b9d35 -->
+<!-- phil-dev source-sha256=041b4fb8c71854b08c2440569614c11276843f79ef22ac0c2a8ae00a4a88e71d -->
 # Ce que montre un membre
 
 **Un badge gagné reste privé tant que le membre ne le montre pas.** `Badges` garde les choix de chaque membre dans un
@@ -27,6 +27,7 @@ bibliothèque ne partage jamais d'elle-même : l'application l'appelle quand le 
 ## Une autre application
 
 Un membre permet à une autre application de lire ses badges avec `Badges::grant($member, 'portfolio')` et retire son
-consentement avec `withdraw()` ; `clients()` énumère celles qu'il a autorisées. `Badges::readFor($member, 'portfolio')`
-donne ses attributions à l'application, ou lève `AccessDenied` quand il ne l'a pas autorisée. L'authentification de
-l'application revient à l'application : la bibliothèque ne garde que le consentement du membre.
+consentement avec `withdraw()` ; `clients()` énumère celles qu'il a autorisées, et `grants()` dit depuis quand.
+`Badges::readFor($member, 'portfolio')` donne ses attributions à l'application, ou lève `AccessDenied` quand il ne l'a
+pas autorisée. Les badges archivés en font partie, les brouillons jamais. L'authentification de l'application revient à
+l'application : la bibliothèque ne garde que le consentement du membre.

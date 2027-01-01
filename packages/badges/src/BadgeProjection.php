@@ -7,10 +7,11 @@ namespace Tilttek\Badges;
 use DateTimeImmutable;
 use Override;
 use Phil\Resource\ResourceReference;
+use Throwable;
 use Tilttek\Activity\Activity;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\Filter;
-use Tilttek\Activity\Projection\Projection;
+use Tilttek\Activity\Projection\ReplayedProjection;
 use Tilttek\Badges\Contract\Holders;
 use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Criterion\Distinct;
@@ -25,8 +26,9 @@ use Tilttek\Badges\Store\ProgressStore;
  * activity's contributions and withdraws the awards of a revocable badge whose target is no longer reached.
  *
  * When a rule changes, `Projector::rebuild()` forgets the contributions of the period and the awards derived from it,
- * and replays its activity under the new catalog. An award earned again during the same rebuild is not announced to
- * the observer a second time; the awards a rebuild withdraws are withdrawn silently. Awards made by hand are kept.
+ * and replays its activity under the new catalog. The notices wait for the end of the replay: an award earned again
+ * is not announced a second time, and the awards a rebuild withdraws are withdrawn silently. Awards made by hand are
+ * kept.
  *
  * One activity brings at most `$maxAwardsPerActivity` awards of a badge, however far past its target it goes: a single
  * large quantity cannot fill the award store nor flood the observer. The awards still due come with the member's next
@@ -40,9 +42,9 @@ use Tilttek\Badges\Store\ProgressStore;
  * was told; an award withdrawn stays in the store until the observer was told, and is removed then. When the observer
  * fails, the notice stays due: the activity handed again — the same request repeated, or a catch-up —, the member's
  * next activity, or `deliver()` gives it. The observer may thus be told twice of the same award, and must be
- * idempotent: it recognises an award by its badge, member and number.
+ * idempotent: it recognises an award by its member and `Award::occurrence()`.
  */
-final class BadgeProjection implements Projection
+final class BadgeProjection implements ReplayedProjection
 {
     public const string NAME = 'badges';
 
@@ -57,6 +59,18 @@ final class BadgeProjection implements Projection
      * @var array<string, array<string, array<int, Award>>>
      */
     private array $forgotten = [];
+
+    /**
+     * Whether the activities handed are those of a rebuild, whose notices wait for its end.
+     */
+    private bool $replaying = false;
+
+    /**
+     * The members the replay gave an award the last reset had not forgotten: its notice is due.
+     *
+     * @var array<string, ResourceReference>
+     */
+    private array $owed = [];
 
     public function __construct(
         private readonly Evaluator $evaluator,
@@ -90,7 +104,13 @@ final class BadgeProjection implements Projection
     {
         $activity = $entry->activity;
         $catalog = $this->evaluator->catalog();
-        $this->deliver($activity->member);
+
+        if ($this->replaying) {
+            // A withdrawal still due from before the rebuild keeps its number from being earned again.
+            $this->deliverWithdrawals($activity->member);
+        } else {
+            $this->deliver($activity->member);
+        }
 
         if ($entry->isCancellation()) {
             $touched = [];
@@ -131,6 +151,7 @@ final class BadgeProjection implements Projection
     #[Override]
     public function reset(?DateTimeImmutable $since): void
     {
+        $this->replaying = true;
         $this->progress->forget($since);
 
         foreach ($this->awards->forgetDerived($since) as $award) {
@@ -139,10 +160,63 @@ final class BadgeProjection implements Projection
     }
 
     /**
+     * Gives the notices of the awards the rebuild added. One that fails stays due and does not hold the others back;
+     * the first failure is thrown at the end.
+     */
+    #[Override]
+    public function replayed(): void
+    {
+        $owed = $this->owed;
+        $this->clearReplay();
+        $failure = null;
+
+        foreach ($owed as $member) {
+            try {
+                $this->deliver($member);
+            } catch (Throwable $throwable) {
+                $failure ??= $throwable;
+            }
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
+    }
+
+    /**
      * Gives the observer the notices the member is still owed, of their withdrawn awards first, then of their awards;
      * returns how many were settled. A notice of a badge the catalog no longer holds is let go without the observer.
      */
     public function deliver(ResourceReference $member): int
+    {
+        $catalog = $this->evaluator->catalog();
+        $settled = $this->deliverWithdrawals($member);
+        $undelivered = $this->awards->undelivered($member);
+
+        foreach ($undelivered as $award) {
+            if ($catalog->has($award->badge)) {
+                $this->observer?->awarded($award, $catalog->get($award->badge));
+            }
+
+            $this->awards->markDelivered($award);
+        }
+
+        return $settled + \count($undelivered);
+    }
+
+    /**
+     * Forgets what the last reset kept for its replay. A rebuild resets and replays in one call; a long-running
+     * process, such as a worker that serves one request after another, calls this between two of them: after a rebuild
+     * that failed halfway, what is earned in the next is announced.
+     */
+    public function clearReplay(): void
+    {
+        $this->forgotten = [];
+        $this->owed = [];
+        $this->replaying = false;
+    }
+
+    private function deliverWithdrawals(ResourceReference $member): int
     {
         $catalog = $this->evaluator->catalog();
         $withdrawn = $this->awards->withdrawn($member);
@@ -155,27 +229,7 @@ final class BadgeProjection implements Projection
             $this->awards->remove($award);
         }
 
-        $undelivered = $this->awards->undelivered($member);
-
-        foreach ($undelivered as $award) {
-            if ($catalog->has($award->badge)) {
-                $this->announce($award, $catalog->get($award->badge));
-            }
-
-            $this->awards->markDelivered($award);
-        }
-
-        return \count($withdrawn) + \count($undelivered);
-    }
-
-    /**
-     * Forgets what the last reset kept for its replay, the awards it forgot. A rebuild resets and replays in one call; a
-     * long-running process, such as a worker that serves one request after another, calls this between two of them,
-     * so that an award earned in the next is announced.
-     */
-    public function clearReplay(): void
-    {
-        $this->forgotten = [];
+        return \count($withdrawn);
     }
 
     private function evaluate(Badge $badge, ResourceReference $member, Activity $activity): void
@@ -201,7 +255,6 @@ final class BadgeProjection implements Projection
                 // An award another process kept under this number is its own to announce.
                 if ($this->awards->add($award)) {
                     $this->announce($award, $badge);
-                    $this->awards->markDelivered($award);
                 }
             }
         }
@@ -212,7 +265,10 @@ final class BadgeProjection implements Projection
 
         foreach (\array_slice($derived, $earned) as $award) {
             if ($this->awards->withdraw($award)) {
-                $this->observer?->revoked($award, $badge);
+                if (!$this->replaying) {
+                    $this->observer?->revoked($award, $badge);
+                }
+
                 $this->awards->remove($award);
             }
         }
@@ -240,12 +296,14 @@ final class BadgeProjection implements Projection
     {
         $member = $award->member->toString();
 
-        if (isset($this->forgotten[$award->badge][$member][$award->number])) {
-            unset($this->forgotten[$award->badge][$member][$award->number]);
+        if (!$this->replaying) {
+            $this->observer?->awarded($award, $badge);
+        } elseif (!isset($this->forgotten[$award->badge][$member][$award->number])) {
+            $this->owed[$member] = $award->member;
 
             return;
         }
 
-        $this->observer?->awarded($award, $badge);
+        $this->awards->markDelivered($award);
     }
 }

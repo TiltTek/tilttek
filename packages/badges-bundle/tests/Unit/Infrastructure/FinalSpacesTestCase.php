@@ -73,6 +73,7 @@ abstract class FinalSpacesTestCase extends TestCase
 
         self::assertFalse($store->allows(self::member('ann '), 'app'));
         self::assertSame([], $store->clients(self::member('ann ')));
+        self::assertSame([], $store->grants(self::member('ann ')));
         $this->assertRefused(static fn () => $store->grant(self::member('ann '), 'app', self::at()));
         self::assertFalse($store->withdraw(self::member('ann '), 'app'));
         self::assertSame(0, $store->eraseMember(self::member('ann ')));
@@ -94,6 +95,8 @@ abstract class FinalSpacesTestCase extends TestCase
         self::assertEquals(new Profile(self::member('ann ')), $store->get(self::member('ann ')));
         $store->save(new Profile(self::member('ann ')));
         $this->assertRefused(static fn () => $store->save(new Profile(self::member('ann '), ['first'])));
+        $this->assertRefused(static fn (): Profile => $store->update(self::member('ann '), static fn (Profile $other): Profile => $other->show('first')));
+        self::assertTrue($store->update(self::member('ann '), static fn (Profile $other): Profile => $other->hide('first'))->isEmpty());
         self::assertFalse($store->erase(self::member('ann ')));
         self::assertEquals($profile, $store->get(self::member('ann')));
         self::assertTrue($store->erase(self::member('ann')));

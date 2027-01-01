@@ -62,6 +62,18 @@ final readonly class DbalGrantStore implements GrantStore
     }
 
     #[Override]
+    public function grants(ResourceReference $member): array
+    {
+        $grants = [];
+
+        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT client, granted_at FROM %s WHERE %s ORDER BY client', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString()]) as $row) {
+            $grants[Rows::text($row['client'])] = Rows::date($row['granted_at']);
+        }
+
+        return $grants;
+    }
+
+    #[Override]
     public function eraseMember(ResourceReference $member): int
     {
         return Rows::integer($this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::GRANTS, Rows::same('member')), [$member->toString(), $member->toString()]));

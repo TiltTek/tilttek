@@ -27,6 +27,7 @@ use Tilttek\Activity\Projection\Projector;
 use Tilttek\Activity\Projection\RebuildMark;
 use Tilttek\Activity\Tests\Unit\Fixture\Clock;
 use Tilttek\Activity\Tests\Unit\Fixture\Counter;
+use Tilttek\Activity\Tests\Unit\Fixture\ReplayWitness;
 
 #[CoversClass(Projector::class)]
 #[CoversClass(RebuildMark::class)]
@@ -230,6 +231,50 @@ final class ProjectorTest extends TestCase
 
         $this->append('f', 'member:1', 'game.played', 1, '2026-10-03');
         self::assertSame(1, $projector->catchUp($counter));
+    }
+
+    public function testAProjectionIsToldTheReplayIsOverBeforeWhatWasWrittenSince(): void
+    {
+        $this->append('a', 'member:1', 'game.played');
+        $this->append('b', 'member:1', 'game.played');
+        $projector = new Projector($this->log, $this->checkpoints, 1);
+        $witness = new ReplayWitness();
+        $projector->catchUp($witness);
+        self::assertSame([1, 2], $witness->seen);
+
+        $witness->seen = [];
+        $witness->during = function (): void {
+            $this->append('c', 'member:1', 'game.played');
+        };
+        self::assertSame(3, $projector->rebuild($witness));
+        self::assertSame(['reset', 1, 2, 'replayed', 3], $witness->seen);
+    }
+
+    public function testARebuildTakenUpIsToldOver(): void
+    {
+        $this->append('a', 'member:1', 'game.played');
+        $this->append('b', 'member:1', 'game.played');
+        $projector = new Projector($this->log, $this->checkpoints, 1);
+        $witness = new ReplayWitness(static fn (): never => throw new RuntimeException('Stopped.'));
+        $this->fails(static fn (): int => $projector->rebuild($witness));
+        $projector->catchUp($witness);
+        $projector->catchUp($witness);
+
+        self::assertSame(['reset', 1, 1, 2, 'replayed'], $witness->seen);
+    }
+
+    public function testAFailureAtTheEndOfTheReplayDoesNotStartItAgain(): void
+    {
+        $this->append('a', 'member:1', 'game.played');
+        $projector = new Projector($this->log, $this->checkpoints);
+        $witness = new ReplayWitness(function (): void {
+            $this->append('b', 'member:1', 'game.played');
+        });
+        $witness->fails = true;
+        $this->fails(static fn (): int => $projector->rebuild($witness));
+        self::assertSame(1, $projector->catchUp($witness));
+
+        self::assertSame(['reset', 1, 'replayed', 2], $witness->seen);
     }
 
     public function testARebuildStoppedInItsResetIsResetAgain(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Badges\Tests\Unit;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -159,6 +160,26 @@ final class ValuesTest extends TestCase
         $plain = new Award('gold', ResourceReference::of('member', '1'), 1, new DateTimeImmutable('2026-11-07 10:00:00 UTC'), str_repeat('k', 255));
         self::assertFalse($plain->manual);
         self::assertNull(new Award('gold', ResourceReference::of('member', '1'), 1, new DateTimeImmutable())->cause);
+    }
+
+    public function testTheOccurrenceOfAnAwardTellsItFromTheNextOne(): void
+    {
+        $member = ResourceReference::of('member', '1');
+        $at = new DateTimeImmutable('2026-11-07 10:00:00 UTC');
+        $occurrence = new Award('gold', $member, 1, $at, 'game:1')->occurrence();
+
+        self::assertSame('gold#1@'.substr(hash('sha256', "1794045600\ngame:1"), 0, 16), $occurrence);
+        // A database keeps the moment to the second, in UTC.
+        self::assertSame($occurrence, new Award('gold', $member, 1, new DateTimeImmutable('2026-11-07 05:00:00.75 America/Toronto'), 'game:1')->occurrence());
+
+        $others = [
+            new Award('gold', $member, 1, $at, 'game:2')->occurrence(),
+            new Award('gold', $member, 1, $at)->occurrence(),
+            new Award('gold', $member, 1, $at->add(new DateInterval('PT1S')), 'game:1')->occurrence(),
+            new Award('gold', $member, 2, $at, 'game:1')->occurrence(),
+            new Award('silver', $member, 1, $at, 'game:1')->occurrence(),
+        ];
+        self::assertCount(6, array_unique([$occurrence, ...$others]));
     }
 
     public function testAnAwardNumberStartsAtOne(): void

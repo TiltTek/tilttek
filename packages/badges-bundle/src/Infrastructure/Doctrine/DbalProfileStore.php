@@ -6,16 +6,19 @@ namespace Tilttek\BadgesBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\Resource\ResourceReference;
 use Tilttek\Badges\Profile;
 use Tilttek\Badges\Store\ProfileStore;
+use Tilttek\BadgesBundle\Infrastructure\Exception\IdentifierTaken;
 use UnexpectedValueException;
 
 /**
  * The profiles in `tilttek_badges_profile`, through a DBAL connection: one row per member who shows a badge, the badges
- * shown and the showcase as JSON lists.
+ * shown and the showcase as JSON lists. A change locks the row, so that two gestures at the same moment follow each
+ * other.
  */
 final readonly class DbalProfileStore implements ProfileStore
 {
@@ -27,13 +30,7 @@ final readonly class DbalProfileStore implements ProfileStore
     #[Override]
     public function get(ResourceReference $member): Profile
     {
-        $row = $this->connection->fetchAssociative(\sprintf('SELECT shown, featured, title FROM %s WHERE %s', BadgesTables::PROFILES, Rows::same('member')), [$member->toString(), $member->toString()]);
-
-        if (false === $row) {
-            return new Profile($member);
-        }
-
-        return new Profile($member, $this->codes($row['shown']), $this->codes($row['featured']), null === $row['title'] ? null : Rows::text($row['title']));
+        return $this->read($member) ?? new Profile($member);
     }
 
     #[Override]
@@ -56,9 +53,51 @@ final readonly class DbalProfileStore implements ProfileStore
     }
 
     #[Override]
+    public function update(ResourceReference $member, callable $change): Profile
+    {
+        return $this->connection->transactional(function (Connection $connection) use ($member, $change): Profile {
+            $platform = $connection->getDatabasePlatform();
+            $connection->executeStatement(
+                Rows::taking($platform, BadgesTables::PROFILES.' (member, shown, featured, title) VALUES (?, ?, ?, NULL)', 'member', BadgesTables::PROFILES, 'title'),
+                [$member->toString(), [], []],
+                [ParameterType::STRING, Types::JSON, Types::JSON],
+            );
+
+            // Inside a transaction of the application, a plain reading on MySQL would give the profile of its start.
+            $current = $this->read($member, $platform instanceof SQLitePlatform ? '' : ' FOR UPDATE');
+            $profile = $change($current ?? new Profile($member));
+
+            if ($profile->isEmpty()) {
+                $this->erase($member);
+
+                return $profile;
+            }
+
+            if (!$current instanceof Profile) {
+                throw new IdentifierTaken();
+            }
+
+            $connection->executeStatement(
+                \sprintf('UPDATE %s SET shown = ?, featured = ?, title = ? WHERE %s', BadgesTables::PROFILES, Rows::same('member')),
+                [$profile->shown, $profile->featured, $profile->title, $member->toString(), $member->toString()],
+                [Types::JSON, Types::JSON, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING],
+            );
+
+            return $profile;
+        });
+    }
+
+    #[Override]
     public function erase(ResourceReference $member): bool
     {
         return 0 < $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', BadgesTables::PROFILES, Rows::same('member')), [$member->toString(), $member->toString()]);
+    }
+
+    private function read(ResourceReference $member, string $lock = ''): ?Profile
+    {
+        $row = $this->connection->fetchAssociative(\sprintf('SELECT shown, featured, title FROM %s WHERE %s%s', BadgesTables::PROFILES, Rows::same('member'), $lock), [$member->toString(), $member->toString()]);
+
+        return false === $row ? null : new Profile($member, $this->codes($row['shown']), $this->codes($row['featured']), null === $row['title'] ? null : Rows::text($row['title']));
     }
 
     /**

@@ -12,4 +12,4 @@ change them, and its CHANGELOG says how.
 | Change the screen | Override a template under `templates/bundles/TilttekAdventCalendarBundle/` |
 | Show the surprises in your own words | Override `_surprise.html.twig` |
 | Change the texts | Override the translations of the domain `tilttek_advent_calendar` |
-| Edit the calendars in your back office | Use `CalendarType` on a `CalendarRecord` |
+| Edit the calendars in your back office | Use `CalendarType` on a `CalendarData`, then `applyTo()` the `CalendarRecord` |

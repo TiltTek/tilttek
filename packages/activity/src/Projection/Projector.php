@@ -105,6 +105,10 @@ final readonly class Projector
         $applied = $this->run($projection, $filter, $mark->end());
         $mark->clear();
 
+        if ($projection instanceof ReplayedProjection) {
+            $projection->replayed();
+        }
+
         // What was written since the rebuild began is no part of its period: an older activity cancelled meanwhile counts.
         return $applied + $this->run($projection, $projection->filter());
     }

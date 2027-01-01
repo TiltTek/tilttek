@@ -37,12 +37,14 @@ library's tests check on the implementations in memory, and that `tilttek/badges
 ## `ProfileStore`
 
 - `get()` returns the member's profile, an empty one when there is none.
-- `save()` keeps a profile and removes an empty one.
+- `save()` keeps a profile in place of the one before and removes an empty one.
+- `update()` reads, changes and writes the profile in one step: lock the row, or two gestures at the same moment lose
+  one of them, and a badge just hidden comes back.
 - `erase()` removes it, and says whether there was one.
 
 ## `GrantStore`
 
-- `grant()` keeps a consent; given again, it stays given.
+- `grant()` keeps a consent with its date; given again, it stays given, with its first date.
 - `withdraw()` removes it, and says whether there was one; `allows()` says whether it is there.
-- `clients()` lists the applications the member allowed, by name.
+- `clients()` lists the applications the member allowed, by name; `grants()` gives the date of each, under its name.
 - `eraseMember()` removes the member's consents.

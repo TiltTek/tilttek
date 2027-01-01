@@ -17,7 +17,8 @@ revocable badge, `BadgeRevoked`. Both carry the `Award` and the `Badge`.
 An event is dispatched at least once: when a listener fails, the award keeps its notice due, and the event is
 dispatched again when the projection is handed the entry again — the request repeated, or the next catch-up —, before
 the member's next activity, or through `BadgeProjection::deliver($member)`. A listener must therefore be idempotent: it
-recognises an award by its badge, member and number.
+recognises an award by its member and `Award::occurrence()`. A badge lost and earned again keeps its number, and has
+another occurrence.
 
 ```php
 #[AsEventListener]
@@ -37,6 +38,9 @@ An award made by hand dispatches nothing: the application that makes it knows.
 When a badge's criterion changes, rebuild the projection with `tilttek/activity-bundle`'s command over the period that
 changed: the contributions and the awards derived from it are forgotten and the journal replayed. Awards earned again
 dispatch no event; awards made by hand are kept.
+
+The notices wait for the end of the replay: only the awards that are new are told. A rebuild stopped and taken up by
+another process may tell some again.
 
 ## Measures
 

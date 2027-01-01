@@ -9,6 +9,8 @@
 | `grants` | The consents they gave other applications |
 | `profile` | Whether a profile — the badges shown, the showcase, the title — was removed |
 
+The consents and the profile go first, so that an erasure stopped halfway leaves nothing open. Call it again to finish.
+
 The requests and nominations the member made or received are erased by `Claims::erase()`, called with it. A
 claim the member reviewed stays with its candidate: the reviewer becomes `erased:member`, and the answer is kept.
 

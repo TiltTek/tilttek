@@ -27,18 +27,19 @@ application at its first request rather than on the day of a box. A calendar wit
 With the ORM, the bundle maps `CalendarRecord` to the table `tilttek_advent_calendar`: a site edits its calendars as it
 edits its other content. The surprises are kept in order as JSON, since a box is read with its calendar, never alone.
 
-`CalendarType` is the form of a calendar, on a `CalendarRecord`: its identifier, title, timezone, first and closing
-dates, policy, days of catch-up, publication, and a collection of `SurpriseType`, one per box. When it is submitted,
-the library checks the calendar as a whole and its refusal becomes an error of the form. The option `existing: true`
-fixes the identifier of a calendar that exists, since its openings are kept under it.
+`CalendarType` is the form of a calendar, on a `CalendarData`: its identifier, title, timezone, first and closing dates,
+policy, days of catch-up, publication, and a collection of `SurpriseType`, one per box. When it is submitted, the
+library checks the calendar as a whole and its refusal becomes an error of the form. The option `existing: true` fixes
+the identifier of a calendar that exists, since its openings are kept under it. The form works on a copy: a refused form
+leaves the record as it was.
 
 ```php
-$record = $calendarId === null ? new CalendarRecord() : $entityManager->find(CalendarRecord::class, $calendarId);
-$form = $this->createForm(CalendarType::class, $record, ['existing' => $calendarId !== null]);
+$record = $calendarId === null ? null : $entityManager->find(CalendarRecord::class, $calendarId);
+$form = $this->createForm(CalendarType::class, $record ? CalendarData::of($record) : new CalendarData(), ['existing' => $record !== null]);
 $form->handleRequest($request);
 
 if ($form->isSubmitted() && $form->isValid()) {
-    $entityManager->persist($record);
+    $record ? $form->getData()->applyTo($record) : $entityManager->persist($form->getData()->toRecord());
     $entityManager->flush();
 }
 ```

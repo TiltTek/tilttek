@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=098cfc02f767fa20a983068edb6c285e30e688dfe09feeb634f1d02eaee13ed8 -->
+<!-- phil-dev source-sha256=cb2fef36e1de4f54480b3677266d20011ed9f3fabced15d203204521accb02b0 -->
 # Demandes et nominations
 
 Certains badges ne s'obtiennent pas par une activité que le journal voit : *j'ai mené ma première partie*, une
@@ -43,6 +43,17 @@ Une approbation décerne le badge à la main, avec la cause `claim:<id>` : il se
 main. Un refus dit toujours pourquoi. Une demande se décide une fois ; quand deux personnes décident en même temps, le
 magasin garde la première et la seconde reçoit une `InvalidBadge`.
 
+La décision et le badge sont gardés ensemble : quand la dernière place est partie entre-temps, ou que le processus s'est
+arrêté, la demande est encore en attente. Un magasin en base exécute `decideWith()` dans une seule transaction, sur la
+connexion où les badges sont écrits :
+
+```sql
+UPDATE badge_claim SET status = 'approved', reviewer = :reviewer, decided_at = :at, answer = :answer
+WHERE id = :id AND status = 'pending';
+```
+
+Aucune ligne changée : il renvoie null. Une ligne : il appelle la fonction reçue, puis valide.
+
 La preuve d'une demande est une référence que l'application garde — un fichier conservé et analysé par son paquet de
 médias —, de 1 à 255 octets ; la file ne la lit jamais.
 
@@ -51,6 +62,8 @@ médias —, de 1 à 255 octets ; la file ne la lit jamais.
 - Un membre attend une seule décision à la fois sur un badge, et ne réclame pas un badge qu'il détient, sauf s'il est
   répétable.
 - Personne ne se nomine soi-même : on demande.
+- Personne ne décide d'une demande qu'il a faite, ni d'une demande qui le concerne. Vérifier que la personne a le droit
+  de décider revient à l'application.
 - Une fois la nomination d'un membre pour un badge refusée, personne ne le nomine de nouveau pour ce badge. Une demande
   refusée peut se refaire.
 - Un membre a au plus `openPerNominator` nominations en attente (3 par défaut), un badge au plus `openPerBadge` (20).

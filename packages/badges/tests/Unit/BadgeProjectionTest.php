@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Badges\Tests\Unit;
 
+use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Override;
@@ -26,6 +27,7 @@ use Tilttek\Badges\BadgeProjection;
 use Tilttek\Badges\Catalog;
 use Tilttek\Badges\Evaluator;
 use Tilttek\Badges\Exception\InvalidBadge;
+use Tilttek\Badges\Measures;
 use Tilttek\Badges\Store\InMemoryAwardStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\Badges\Tests\Unit\Fixture\Clock;
@@ -172,6 +174,19 @@ final class BadgeProjectionTest extends TestCase
         $journal->record(Activity::of('x', 'member:1', 'news.read', $this->at('2026-11-02 10:00:00')));
         $journal->cancel('x');
         self::assertCount(4, $this->observer->told());
+    }
+
+    public function testABadgeEarnedAgainKeepsItsNumberAndHasAnotherOccurrence(): void
+    {
+        $journal = $this->journal(['once' => ['revocable' => true, 'criterion' => ['first' => ['verbs' => ['book.read']]]]]);
+        $journal->record(Activity::of('r1', 'member:1', 'book.read', $this->at('2026-11-01 10:00:00')));
+        $journal->cancel('r1');
+        $journal->record(Activity::of('r2', 'member:1', 'book.read', $this->at('2026-11-01 10:00:00')));
+
+        self::assertSame(['awarded once member:1 #1', 'revoked once member:1 #1', 'awarded once member:1 #1'], $this->observer->told());
+        [$first, $revoked, $again] = $this->observer->occurrences;
+        self::assertSame($first, $revoked);
+        self::assertNotSame($first, $again);
     }
 
     public function testAnAwardNoticeTheObserverFailedIsGivenWhenTheRequestIsRepeated(): void
@@ -398,6 +413,144 @@ final class BadgeProjectionTest extends TestCase
         self::assertSame(['awarded commenter member:1 #1', 'awarded commenter member:1 #2'], $this->observer->told);
     }
 
+    public function testARebuildDoesNotTellAgainABadgeLostAndEarnedAgain(): void
+    {
+        $catalog = [
+            'once' => ['revocable' => true, 'criterion' => ['first' => ['verbs' => ['a']]]],
+            'each' => ['repeatable' => true, 'revocable' => true, 'criterion' => ['first' => ['verbs' => ['b']]]],
+        ];
+        $journal = $this->journal($catalog);
+        $journal->record(Activity::of('a1', 'member:1', 'a', $this->at('2026-11-01 10:00:00')));
+        $journal->cancel('a1');
+        $journal->record(Activity::of('a2', 'member:1', 'a', $this->at('2026-11-02 10:00:00')));
+        $journal->record(Activity::of('b1', 'member:1', 'b', $this->at('2026-11-03 10:00:00')));
+        $journal->record(Activity::of('b2', 'member:1', 'b', $this->at('2026-11-04 10:00:00')));
+        $journal->cancel('b2');
+
+        $held = $this->awardsOf('1');
+        self::assertCount(2, $held);
+        $this->observer->forget();
+
+        $projector = new Projector($this->log, new InMemoryCheckpoints());
+        $projection = $this->projection($catalog);
+
+        foreach ([1, 2] as $time) {
+            $projector->rebuild($projection);
+            self::assertSame([], $this->observer->told(), 'Rebuild '.$time);
+            self::assertSame($held, $this->awardsOf('1'));
+        }
+
+        self::assertSame([], $this->awards->undelivered(ResourceReference::of('member', '1')));
+        self::assertSame([], $this->awards->withdrawn(ResourceReference::of('member', '1')));
+
+        // Once the replay is over, a gesture is told as usual.
+        $this->log->cancel(IdempotencyKey::fromString('a2'), $this->at('2026-11-05 10:00:00'));
+        $projector->catchUp($projection);
+        self::assertSame(['revoked once member:1 #1'], $this->observer->told());
+    }
+
+    public function testARebuildNeverTellsAnAwardItTookBack(): void
+    {
+        $this->log->append(Activity::of('a1', 'member:1', 'a', $this->at('2026-11-01 10:00:00')), $this->at('2026-11-01 10:00:00'));
+        $this->log->append(Activity::of('b1', 'member:2', 'a', $this->at('2026-11-01 10:00:00')), $this->at('2026-11-01 10:00:00'));
+        $this->log->cancel(IdempotencyKey::fromString('a1'), $this->at('2026-11-02 10:00:00'));
+
+        new Projector($this->log, new InMemoryCheckpoints())->rebuild($this->projection(['once' => ['revocable' => true, 'criterion' => ['first' => ['verbs' => ['a']]]]]));
+        self::assertSame(['awarded once member:2 #1'], $this->observer->told());
+        self::assertSame([], $this->awards->withdrawn(ResourceReference::of('member', '1')));
+    }
+
+    public function testAWithdrawalDueBeforeARebuildIsToldAndItsNumberIsEarnedAgain(): void
+    {
+        $catalog = ['once' => ['revocable' => true, 'criterion' => ['first' => ['verbs' => ['a']]]]];
+        $projection = $this->projection($catalog);
+        $projector = new Projector($this->log, new InMemoryCheckpoints());
+        $this->log->append(Activity::of('a1', 'member:1', 'a', $this->at('2026-10-01 10:00:00')), $this->at('2026-10-01 10:00:00'));
+        $projector->catchUp($projection);
+        $this->observer->forget();
+
+        // Withdrawn by another process, which stopped before it told the observer.
+        [$first] = $this->awards->of(ResourceReference::of('member', '1'));
+        self::assertTrue($this->awards->withdraw($first));
+        $this->progress->remove('a1');
+        $this->log->append(Activity::of('a2', 'member:1', 'a', $this->at('2026-11-02 10:00:00')), $this->at('2026-11-02 10:00:00'));
+
+        $projector->rebuild($projection, $this->at('2026-11-01 00:00:00'));
+        self::assertSame(['revoked once member:1 #1', 'awarded once member:1 #1'], $this->observer->told());
+        self::assertSame([['once', 1, '2026-11-02T10:00:00+00:00', 'a2', false]], $this->awardsOf('1'));
+    }
+
+    public function testARebuildWithoutAnObserverLeavesNoNoticeDue(): void
+    {
+        $this->log->append(Activity::of('a1', 'member:1', 'a', $this->at('2026-11-01 10:00:00')), $this->at('2026-11-01 10:00:00'));
+        $projection = new BadgeProjection(new Evaluator(Catalog::fromArray(['once' => ['criterion' => ['first' => ['verbs' => ['a']]]]]), $this->progress), $this->progress, $this->awards);
+        new Projector($this->log, new InMemoryCheckpoints())->rebuild($projection);
+
+        self::assertCount(1, $this->awardsOf('1'));
+        self::assertSame([], $this->awards->undelivered(ResourceReference::of('member', '1')));
+    }
+
+    public function testACancellationWrittenDuringARebuildIsTold(): void
+    {
+        $catalog = ['once' => ['revocable' => true, 'criterion' => ['first' => ['verbs' => ['a']]]], 'rich' => ['criterion' => ['measure' => ['name' => 'points', 'threshold' => 10, 'verbs' => ['a']]]]];
+        $this->journal($catalog)->record(Activity::of('a1', 'member:1', 'a', $this->at('2026-11-01 10:00:00')));
+        $this->observer->forget();
+
+        $cancel = function (): void {
+            $this->log->cancel(IdempotencyKey::fromString('a1'), $this->at('2026-11-02 10:00:00'));
+        };
+        $measures = new class($cancel) implements Measures {
+            public function __construct(
+                private ?Closure $once,
+            ) {
+            }
+
+            #[Override]
+            public function value(string $measure, ResourceReference $member): int
+            {
+                $once = $this->once;
+                $this->once = null;
+
+                if ($once instanceof Closure) {
+                    $once();
+                }
+
+                return 0;
+            }
+        };
+        $projection = new BadgeProjection(new Evaluator(Catalog::fromArray($catalog), $this->progress, $measures), $this->progress, $this->awards, $this->observer);
+        new Projector($this->log, new InMemoryCheckpoints())->rebuild($projection);
+
+        self::assertSame(['revoked once member:1 #1'], $this->observer->told());
+        self::assertSame([], $this->awardsOf('1'));
+    }
+
+    public function testANoticeThatFailsAtTheEndOfARebuildLeavesTheOthersToldAndStaysDue(): void
+    {
+        foreach (['1', '2', '3'] as $member) {
+            $this->log->append(Activity::of('a'.$member, 'member:'.$member, 'a', $this->at('2026-11-01 10:00:00')), $this->at('2026-11-01 10:00:00'));
+        }
+
+        $projection = $this->projection(['once' => ['criterion' => ['first' => ['verbs' => ['a']]]]]);
+        $projector = new Projector($this->log, new InMemoryCheckpoints());
+        $this->observer->failures = 2;
+
+        try {
+            $projector->rebuild($projection);
+            self::fail('The observer did not fail.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The observer failed, 1 left.', $runtimeException->getMessage());
+        }
+
+        self::assertSame(['awarded once member:3 #1'], $this->observer->told());
+
+        // The replay is over all the same: the next gesture of the member gives the notice still due.
+        $this->log->append(Activity::of('a4', 'member:1', 'a', $this->at('2026-11-02 10:00:00')), $this->at('2026-11-02 10:00:00'));
+        $projector->catchUp($projection);
+        self::assertSame(['awarded once member:3 #1', 'awarded once member:1 #1'], $this->observer->told());
+        self::assertCount(1, $this->awards->undelivered(ResourceReference::of('member', '2')));
+    }
+
     public function testClearingTheReplayAnnouncesAnAwardEarnedAfterIt(): void
     {
         $journal = $this->journal(['first' => ['criterion' => ['first' => ['verbs' => ['a']]]]]);
@@ -417,6 +570,27 @@ final class BadgeProjectionTest extends TestCase
         $this->log->append(Activity::of('b1', 'member:1', 'b', $this->at('2026-11-02 10:00:00')), $this->at('2026-11-02 10:00:00'));
         $projector->catchUp($projection);
         self::assertSame(['awarded first member:1 #1'], $this->observer->told);
+    }
+
+    public function testClearingAReplayStoppedHalfwayTellsWhatIsEarnedNext(): void
+    {
+        $catalog = ['first' => ['criterion' => ['first' => ['verbs' => ['a']]]]];
+        $projection = $this->projection($catalog);
+        $projection->reset(null);
+
+        $this->log->append(Activity::of('a1', 'member:1', 'a', $this->at('2026-11-01 10:00:00')), $this->at('2026-11-01 10:00:00'));
+        $this->log->append(Activity::of('a2', 'member:2', 'a', $this->at('2026-11-01 11:00:00')), $this->at('2026-11-01 11:00:00'));
+        [$first, $second] = [...$this->log->read(0, 2, Filter::all())];
+        $projection->apply($first);
+        self::assertSame([], $this->observer->told());
+
+        $projection->clearReplay();
+        self::assertEquals($this->projection($catalog), $projection);
+
+        $projection->apply($second);
+        self::assertSame(['awarded first member:2 #1'], $this->observer->told());
+        $projection->apply($first);
+        self::assertSame(['awarded first member:2 #1', 'awarded first member:1 #1'], $this->observer->told());
     }
 
     public function testAnArchivedBadgeIsNoLongerAwarded(): void

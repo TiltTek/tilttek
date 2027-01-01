@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0cf811c3cda1ffdbb9301c1b0ed2682ee8c924092139bf62cd8c16b51e353422 -->
+<!-- phil-dev source-sha256=ab2e7ac43a04172d402c50f102bf5a45f2e4f099de4d6c8f207fa44adce5b64f -->
 # Vie privée
 
 Quand `phil/privacy-bundle` est installé, le bundle enregistre le module `tilttek_badges`, à la fois exportateur et
@@ -6,6 +6,8 @@ effaceur. La personne concernée 44 est le membre `member:44` — la sorte est `
 
 **L'export** énumère les attributions du membre, les badges qu'il montre, sa vitrine, son titre, les applications
 qu'il a autorisées à lire ses badges et les contributions de son activité ; rien quand le membre n'a rien de cela.
+
+`grants` contient chaque application que le membre autorise, avec la date du consentement.
 
 `contributions` contient ce que chaque activité a apporté à chaque badge : son critère, sa quantité et son moment. Les
 badges pas encore obtenus y sont, avec le code d'un badge caché : ce sont les données du membre. Un critère `measure`

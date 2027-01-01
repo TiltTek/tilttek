@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=effef9b4286433d6146863851a4a1a3149a97f5ad3fdc72f489279dfbf89d508 -->
+<!-- phil-dev source-sha256=978c71b27a68ae895c2627a9b8c7e86130528d2218c1e08557a21eb71d962a13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,15 @@ La prochaine version est la 0.5.0-alpha.
   obtenu : `SECRET-1`, `SECRET-2`… tiennent la place de ces badges parmi ceux qui manquent et dans la définition de
   l'ensemble, et `BadgeSets::isSecret()` les reconnaît. `overview()` omet un ensemble dont tous les badges sont cachés et
   non obtenus. Voir [Badges cachés](doc/fr/sets.md#badges-cachés).
+- `Badges::erase()` retire d'abord les consentements et le profil : un effacement interrompu laissait les applications
+  autorisées lire les badges du membre jusqu'à la reprise.
+- `Badges::readFor()` écarte les badges en brouillon : une application autorisée par un membre de l'équipe pouvait lire
+  le code d'un badge pas encore publié.
+- **Rupture :** `Claims::approve()` et `Claims::refuse()` lèvent `ClaimRefused` quand la personne qui décide est le
+  candidat ou l'auteur de la nomination : une autre personne décide.
+- Deux gestes au même moment ne remontrent plus un badge que le membre vient de cacher : `show()`, `hide()`, `feature()`
+  et `entitle()` changent le profil en une étape. **Rupture** pour un magasin à vous : `ProfileStore` déclare
+  `update()`.
 
 ### Ajouté
 
@@ -35,11 +44,24 @@ La prochaine version est la 0.5.0-alpha.
   nouvelles.
 - **Rupture :** `Contribution` porte une `mark`, et le magasin la garde ; `ProgressStore` et `Criterion\Reading` gagnent
   `distinct()`.
+- **Rupture :** `GrantStore` gagne `grants()`, les consentements avec leur date ; `Badges::grants()` les lit. Un
+  consentement redonné garde sa première date en mémoire aussi.
 
 ### Corrigé
 
 - `Claims::pending()` repart de la demande la plus ancienne quand celle qui sert de repère a été effacée : la file ne
   paraît plus finie.
+- Une demande est approuvée avec son badge, ou pas du tout : quand la dernière place partait entre-temps ou que le
+  processus s'arrêtait, la demande restait approuvée et le membre n'avait jamais le badge. **Rupture** pour un magasin à
+  vous : `ClaimStore` déclare `decideWith()`.
+- Un badge à la fois limité et ouvert contre des points prend la place du membre avant de dépenser : quand la dernière
+  place partait entre-temps, les points étaient dépensés sans badge.
+- Un badge retiré puis regagné se distingue de la première fois : `Award::occurrence()` nomme chaque attribution, et un
+  observateur reconnaît un avis à elle. Par badge, membre et numéro, comme le disait le guide, il prenait la nouvelle
+  attribution pour l'ancienne et ne faisait rien.
+- Une reconstruction n'annonce que ce qu'elle a changé : un badge perdu puis regagné, ou un badge répétable dont une
+  attribution avait été annulée, était annoncé retiré puis gagné à chaque reconstruction. `tilttek/activity` 0.1.4 est
+  maintenant exigé.
 
 ## 0.4.2-alpha - 2026-12-29
 

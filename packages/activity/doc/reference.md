@@ -20,6 +20,7 @@
 | `Log\InMemoryActivityLog` | The journal in memory |
 | `Log\Reading` | The bounds of a read |
 | `Projection\Projection` | A reader that keeps its own state |
+| `Projection\ReplayedProjection` | A projection told when the replay of a rebuild is over |
 | `Projection\Projector` | Catch-up, rebuild and lag of a projection |
 | `Projection\Checkpoints`, `InMemoryCheckpoints` | Where each projection stopped |
 | `Projection\Projections` | The projections by name |

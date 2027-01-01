@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7456d5bcdbdf548764af649c1a85544584b5ef18f5fd79996dda37b43656dfb4 -->
+<!-- phil-dev source-sha256=38a314d93c4d0b94384cb6d577e8a363e89e526a2ff030b8e498c9dc6801c595 -->
 # Ouvrir les cases
 
 ## Ouvrir une fois
@@ -14,7 +14,8 @@ $opened = $advent->open($calendar, $member, 3);
   fermeture du calendrier, un membre voit ce que contenait sa case. La surprise est gardée avec l'ouverture :
   un calendrier modifié ou reprogrammé ne montre jamais sa nouvelle surprise par une ancienne ouverture. Une ouverture
   gardée avant la 0.3, sans sa surprise, reste `Locked` jusqu'au début de la fenêtre courante de la case, et `open()`
-  lève `BoxNotOpenable` d'ici là.
+  lève `BoxNotOpenable` d'ici là. Elle montre ensuite la surprise actuelle du calendrier, qui peut différer de celle que
+  le membre a reçue.
 - Une case jamais ouverte s'ouvre quand sa fenêtre contient le moment de l'horloge. Avant son jour, `open()` lève
   `BoxNotOpenable` avec le moment où elle s'ouvre ; après sa fenêtre, `BoxNotOpenable` avec le moment où elle s'est
   fermée.
@@ -52,9 +53,9 @@ soit envoyé sans exception. Quand un écouteur lève une exception, l'ouverture
 non remises du membre dans le calendrier sont annoncées quand même, et la première exception est relancée à la fin. Le
 prochain `open()` du calendrier par le membre — la même case ou une autre — l'annonce de nouveau, et
 `$advent->deliver($calendar, $member)` reprend sans rien ouvrir, en renvoyant combien d'ouvertures il a réglées.
-L'ouverture d'un jour que le calendrier ne contient plus est abandonnée sans les écouteurs ; celle gardée sans sa
-surprise attend la fenêtre courante de la case. Comme une ouverture peut ainsi être annoncée deux fois, un écouteur est
-idempotent : il accorde une seule fois par `idempotencyKey()`.
+L'ouverture d'un jour que le calendrier ne contient plus est annoncée avec la surprise qu'elle a gardée ; celle gardée
+sans sa surprise attend son jour et la fenêtre courante de la case. Comme une ouverture peut ainsi être annoncée deux
+fois, un écouteur est idempotent : il accorde une seule fois par `idempotencyKey()`.
 
 ## Les cases qu'un membre voit
 

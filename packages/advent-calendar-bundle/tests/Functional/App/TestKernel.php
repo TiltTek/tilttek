@@ -123,7 +123,7 @@ final class TestKernel extends Kernel
         $container->parameters()->set('.ux_toolkit.components.subdirectory', 'ui');
         $container->extension('framework', [
             'secret' => 'test', 'test' => true, 'http_method_override' => false, 'php_errors' => ['log' => true],
-            'default_locale' => 'en', 'translator' => ['fallbacks' => ['en']], 'router' => ['utf8' => true],
+            'default_locale' => 'en', 'translator' => ['fallbacks' => ['en']], 'enabled_locales' => ['en', 'fr'], 'set_locale_from_accept_language' => true, 'router' => ['utf8' => true],
             'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
             'csrf_protection' => true, 'form' => ['csrf_protection' => true],
         ]);

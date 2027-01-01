@@ -21,6 +21,13 @@ final class Observer implements AwardObserver
      */
     public array $told = [];
 
+    /**
+     * The occurrence of each award it was told of, in the order of `$told`.
+     *
+     * @var list<string>
+     */
+    public array $occurrences = [];
+
     public int $failures = 0;
 
     /**
@@ -36,12 +43,14 @@ final class Observer implements AwardObserver
     public function forget(): void
     {
         $this->told = [];
+        $this->occurrences = [];
     }
 
     #[Override]
     public function awarded(Award $award, Badge $badge): void
     {
         $this->fail();
+        $this->occurrences[] = $award->occurrence();
         $this->told[] = \sprintf('awarded %s %s #%d', $badge->code, $award->member->toString(), $award->number);
     }
 
@@ -49,6 +58,7 @@ final class Observer implements AwardObserver
     public function revoked(Award $award, Badge $badge): void
     {
         $this->fail();
+        $this->occurrences[] = $award->occurrence();
         $this->told[] = \sprintf('revoked %s %s #%d', $badge->code, $award->member->toString(), $award->number);
     }
 
@@ -57,7 +67,7 @@ final class Observer implements AwardObserver
         if (0 < $this->failures) {
             --$this->failures;
 
-            throw new RuntimeException('The observer failed.');
+            throw new RuntimeException(\sprintf('The observer failed, %d left.', $this->failures));
         }
     }
 }
