@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4635b96f9f77133ac41b1f98e0a201a6f042337442b7b1302ac36102ba12d324 -->
+<!-- phil-dev source-sha256=832b8948471c8ec8f40af419215076871b973a86971151bd4ad861b93717af5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,9 @@ La prochaine version est la 0.3.1-alpha.
 - La documentation installe les recettes du kit une à la fois, depuis l'adresse du kit PHIL UX, et dit que
   `symfony/http-client` est nécessaire : sa commande en nommait plusieurs et un kit que le Toolkit ne connaît pas, ce que
   `ux:install` refuse.
+- Avec JavaScript, le refus d'ouvrir une case est annoncé dans la langue de la page, avec le jour où elle s'ouvre ou
+  s'est fermée : il était en anglais, avec l'identifiant du calendrier. Un script à vous qui lisait le texte de `error`
+  lit plutôt `state`. `symfony/translation-contracts` et `tilttek/advent-calendar` 0.3.1 sont maintenant exigés.
 
 ## 0.3.0-alpha - 2026-12-29
 

@@ -15,6 +15,9 @@ The next version is 0.3.1-alpha.
 - The documentation installs the recipes of the kit one at a time, from the address of the PHIL UX kit, and says that
   `symfony/http-client` is needed: its command named several at once and a kit the Toolkit does not know, which
   `ux:install` refuses.
+- With JavaScript, a refused opening is announced in the language of the page, with the day the box opens or closed: it
+  was in English, with the calendar's identifier. A script of yours that read the text of `error` reads `state` instead.
+  `symfony/translation-contracts` and `tilttek/advent-calendar` 0.3.1 are now required.
 
 ## 0.3.0-alpha - 2026-12-29
 

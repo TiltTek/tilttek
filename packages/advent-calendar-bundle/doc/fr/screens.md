@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3ac13b17e3aca18db4f59bc9fd7b2fa6fc6256bc53201663b74967593610fba -->
+<!-- phil-dev source-sha256=5ae7bca13f33133380a003cfbb6a35e7f55f7f736d96034b649c6b1bbf6f41b0 -->
 # Écrans
 
 ## Routes
@@ -35,6 +35,8 @@ case, `303 See Other`. Une ouverture refusée montre de nouveau l'écran avec un
 et le HTML de la case ouverte. Le contrôleur met cette case à la place de la case fermée, déplace le focus sur son
 titre et dit dans une région vivante polie qu'elle a été ouverte. Une ouverture refusée ou échouée est dite dans la même
 région ; une réponse qui ne tient pas ensemble revient à l'envoi du formulaire. Le contrôleur n'anime rien lui-même.
+
+Le JSON d'un refus contient `day`, `state` et `error`, la phrase que montre la page, dans la langue de la personne.
 
 Chaque réponse à une ouverture, avec ou sans script, porte `Vary: Accept`, pour qu'un cache partagé ne serve jamais le
 HTML au contrôleur ni le JSON à un navigateur.

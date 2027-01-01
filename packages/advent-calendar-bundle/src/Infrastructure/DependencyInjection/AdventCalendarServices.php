@@ -102,6 +102,7 @@ final class AdventCalendarServices
                 $config['layout'],
                 $config['celebration']['enabled'],
                 $config['celebration']['effect'],
+                new Reference('translator'),
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);

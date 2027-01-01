@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\DevTools\Testing\QueryBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -203,9 +204,40 @@ final class AdventCalendarBundleTest extends WebTestCase
         $answer = $this->json();
         self::assertSame(4, $answer['day']);
         self::assertSame('locked', $answer['state']);
-        self::assertIsString($answer['error']);
-        self::assertNotSame('', $answer['error']);
+        self::assertSame('It opens on December 4, 2026.', $answer['error']);
         self::assertSame([], $this->granted()->granted);
+    }
+
+    /**
+     * @return iterable<string, array{string, int, string, string, string}>
+     */
+    public static function refusals(): iterable
+    {
+        yield 'locked, in English' => ['advent-2026', 4, 'locked', 'en', 'It opens on December 4, 2026.'];
+        yield 'locked, in French' => ['advent-2026', 4, 'locked', 'fr', 'Elle s’ouvre le 4 décembre 2026.'];
+        yield 'missed, in English' => ['same-day', 1, 'missed', 'en', 'It could be opened until December 1, 2026.'];
+        yield 'missed, in French' => ['same-day', 1, 'missed', 'fr', 'Elle pouvait être ouverte jusqu’au 1 décembre 2026.'];
+    }
+
+    #[DataProvider('refusals')]
+    public function testARefusalIsSaidInTheLanguageOfTheVisitorOnThePageAndInJson(string $calendar, int $day, string $state, string $locale, string $reason): void
+    {
+        $zone = date_default_timezone_get();
+
+        try {
+            foreach (['Pacific/Auckland', 'America/Toronto'] as $server) {
+                date_default_timezone_set($server);
+                $this->boot();
+
+                $this->open($day, calendar: $calendar, locale: $locale);
+                self::assertSame(['day' => $day, 'state' => $state, 'error' => $reason], $this->json());
+
+                $this->open($day, json: false, calendar: $calendar, locale: $locale);
+                self::assertSelectorTextContains('#tilttek-advent-calendar-refused', $reason);
+            }
+        } finally {
+            date_default_timezone_set($zone);
+        }
     }
 
     public function testABoxOfASameDayCalendarIsMissedOnceItsDayHasPassed(): void
@@ -390,9 +422,9 @@ final class AdventCalendarBundleTest extends WebTestCase
         self::assertContains('Accept', $this->client->getResponse()->getVary());
     }
 
-    private function open(int $day, bool $json = true, string $calendar = 'advent-2026'): void
+    private function open(int $day, bool $json = true, string $calendar = 'advent-2026', string $locale = 'en'): void
     {
-        $this->client->request('POST', \sprintf('/advent-calendar/%s/boxes/%d', $calendar, $day), ['_token' => $this->token()], server: ['HTTP_X_MEMBER' => self::ANN] + ($json ? ['HTTP_ACCEPT' => 'application/json'] : []));
+        $this->client->request('POST', \sprintf('/advent-calendar/%s/boxes/%d', $calendar, $day), ['_token' => $this->token()], server: ['HTTP_X_MEMBER' => self::ANN, 'HTTP_ACCEPT_LANGUAGE' => $locale] + ($json ? ['HTTP_ACCEPT' => 'application/json'] : []));
     }
 
     private function token(): string
