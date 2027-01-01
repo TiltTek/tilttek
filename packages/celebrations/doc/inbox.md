@@ -13,7 +13,7 @@ An `Achievement` names what a member earned without depending on the package tha
 | `source` | The key of the package or feature that gave it: `badges`, `quests`, `progression` | A key |
 | `kind` | What sort of reward it is in that source: `badge`, `tier`, `level`, `milestone`, `quest`, `set` | A key |
 | `subject` | The identifier of what was earned in that source: `badge.first-roll`, `track.reader` | 1 to 191 visible ASCII characters, no space |
-| `occurrence` | What makes it unique for that source and member: `badge.first-roll#1`, a second award `#2` | 1 to 191 visible ASCII characters, no space |
+| `occurrence` | What makes it unique for that source and member: `first-roll#1@9f2c41d07b6ae358` for an award of `tilttek/badges` | 1 to 191 visible ASCII characters, no space |
 | `earnedAt` | The moment it was earned, which orders the inbox | — |
 | `parameters` | What its message needs — `['level' => 5]` —, sorted by name | At most 10, each named by a key, an integer or 1 to 100 characters of UTF-8, once composed (NFC) |
 | `showUntil` | The moment after which it is no longer worth showing, or none | After `earnedAt` |
@@ -62,7 +62,8 @@ is passed over, so a page sent twice is harmless.
 after a cancelled activity —: pending, it is never shown; seen, the history shows it withdrawn. It returns false, and
 does nothing, for an entry the inbox does not hold or holds withdrawn already. An achievement received again after its
 withdrawal stays withdrawn, while its entry [is in the inbox](#receiving-once): a reward given anew comes with a new
-occurrence — `#2` —, as the rewards packages number their awards.
+occurrence, such as `Award::occurrence()` of `tilttek/badges`. The number of an award does not suffice: a badge lost and
+earned again keeps it.
 
 ## Lapsed
 

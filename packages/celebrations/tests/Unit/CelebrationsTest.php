@@ -10,6 +10,9 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Tilttek\Badges\Award;
+use Tilttek\Badges\Badge;
+use Tilttek\Badges\Criterion\Manual;
 use Tilttek\Celebrations\Achievement;
 use Tilttek\Celebrations\CelebrationChanged;
 use Tilttek\Celebrations\Celebrations;
@@ -22,6 +25,7 @@ use Tilttek\Celebrations\Limits;
 use Tilttek\Celebrations\Motion;
 use Tilttek\Celebrations\Preferences;
 use Tilttek\Celebrations\Store\InMemoryCelebrationStore;
+use Tilttek\Celebrations\Tests\Unit\Fixture\CelebrateBadges;
 use Tilttek\Celebrations\Tests\Unit\Fixture\Recorder;
 
 #[CoversClass(Celebrations::class)]
@@ -64,6 +68,25 @@ final class CelebrationsTest extends TestCase
         self::assertSame(['member:1 received badges badge.first-roll#1'], $this->recorder->summary());
         self::assertEquals($this->clock->now(), $this->recorder->changes[0]->at);
         self::assertSame(Change::Received, $this->recorder->changes[0]->change);
+    }
+
+    public function testTheListenerOfTheGuideCelebratesABadgeLostAndEarnedAgain(): void
+    {
+        $listener = new CelebrateBadges($this->celebrations);
+        $code = 'a'.str_repeat('b', 63);
+        $badge = new Badge($code, 'A badge', new Manual());
+        $first = new Award($code, $this->ada, 1, $this->clock->now(), 'game:1');
+        $listener->awarded($first, $badge);
+        $listener->revoked($first, $badge);
+        self::assertSame(0, $this->celebrations->count($this->ada));
+
+        $again = new Award($code, $this->ada, 1, $this->clock->now(), 'game:2');
+        $listener->awarded($again, $badge);
+        $listener->awarded($again, $badge);
+        $listener->awarded($first, $badge);
+
+        self::assertSame(1, $this->celebrations->count($this->ada));
+        self::assertSame([EntryState::Pending, EntryState::Withdrawn], array_map(static fn (Entry $entry): EntryState => $entry->state, $this->celebrations->history($this->ada)));
     }
 
     public function testAnAchievementToldAgainIsKeptOnceAndToldOnce(): void

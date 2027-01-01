@@ -21,6 +21,8 @@ The next version is 0.1.1-alpha.
 - The guide says to ask `next()` again until it returns none: `remaining` counts the other groups, and stopping at zero
   left the entries a large group had not shown.
 - The guide says that an achievement is kept once, and stays withdrawn, only while its entry is in the inbox.
+- The listener the guide gives for badges celebrates a badge lost and earned again. It takes `tilttek/badges` 0.5:
+  change `$award->badge.'#'.$award->number` to `$award->occurrence()` in both methods of yours.
 
 ## 0.1.0-alpha - 2026-11-27
 

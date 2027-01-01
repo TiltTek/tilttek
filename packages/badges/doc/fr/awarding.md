@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85b96b4c489b4fc55b3087ae5dcb2c3ddbd1d25df7e2c6eeaf46ab19486f8f64 -->
+<!-- phil-dev source-sha256=f8134f2a1df38cf043b87e543accf2271978ed4c43cc0f2b78f0e7560d045b11 -->
 # Attribuer
 
 ## La projection
@@ -62,8 +62,8 @@ Quand l'observateur échoue, l'avis reste dû, et il est donné :
 Une attribution retirée appelle toujours l'avis de son retrait, même quand son propre avis n'a pas encore été donné :
 cet avis peut être en cours dans un autre processus, et l'observateur peut donc être averti du retrait d'une
 attribution dont il n'a jamais été averti. Comme un avis peut être redonné après un échec, un observateur doit être
-idempotent : il reconnaît une attribution à son badge, son membre et son numéro, et ne fait rien pour un avis sur lequel
-il a déjà agi.
+idempotent : il reconnaît une attribution à son membre et à `Award::occurrence()`, et ne fait rien pour un avis sur
+lequel il a déjà agi. Un badge perdu puis regagné garde son numéro, et a une autre occurrence.
 
 ## Quand une règle change
 
@@ -73,3 +73,6 @@ attribution gagnée de nouveau avec le même badge, le même membre et le même 
 annoncée de nouveau, sauf si son premier avis n'a jamais été donné. Une attribution que les nouvelles règles ne
 donnent plus est retirée sans être annoncée. Les attributions faites à la main sont gardées. Une `Measure` est relue
 telle qu'elle est au moment de la reconstruction.
+
+Une attribution gardée sous une nouvelle règle peut avoir une autre cause ou un autre moment, donc une autre occurrence,
+sans être annoncée : si elle est retirée plus tard, un observateur ne reconnaît plus celle dont il a été averti.

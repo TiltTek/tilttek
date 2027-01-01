@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8351c42b73d9000d23d039b7fbea9403e1796c8b53ebad28618b602d64d8d6a -->
+<!-- phil-dev source-sha256=9a0865cafca9250ba1bade0b61d2c14102615ea583d591d4b69165384c3bbc63 -->
 <!-- phil-dev source-sha256=0 -->
 # La boîte
 
@@ -15,7 +15,7 @@ Un `Achievement` désigne ce qu'un membre a obtenu sans dépendre du paquet qui 
 | `source` | La clé du paquet ou de la fonctionnalité qui l'a donné : `badges`, `quests`, `progression` | Une clé |
 | `kind` | Le genre de récompense dans cette source : `badge`, `tier`, `level`, `milestone`, `quest`, `set` | Une clé |
 | `subject` | L'identifiant de ce qui a été obtenu dans cette source : `badge.first-roll`, `track.reader` | De 1 à 191 caractères ASCII visibles, sans espace |
-| `occurrence` | Ce qui le rend unique pour cette source et ce membre : `badge.first-roll#1`, une deuxième attribution `#2` | De 1 à 191 caractères ASCII visibles, sans espace |
+| `occurrence` | Ce qui le rend unique pour cette source et ce membre : `first-roll#1@9f2c41d07b6ae358` pour une attribution de `tilttek/badges` | De 1 à 191 caractères ASCII visibles, sans espace |
 | `earnedAt` | Le moment où il a été obtenu, qui ordonne la boîte | — |
 | `parameters` | Ce dont son message a besoin — `['level' => 5]` —, triés par nom | Au plus 10, chacun nommé par une clé, un entier ou de 1 à 100 caractères UTF-8, une fois composés (NFC) |
 | `showUntil` | Le moment après lequel il ne vaut plus la peine d'être montré, ou aucun | Après `earnedAt` |
@@ -67,8 +67,9 @@ inconnue — est ignorée : une page envoyée deux fois est donc sans conséquen
 niveau perdu après une activité annulée — : en attente, elle n'est jamais montrée ; vue, l'historique la montre comme
 retirée. Elle renvoie false, sans rien faire, pour une entrée que la boîte ne détient pas ou détient déjà comme
 retirée. Une réussite reçue de nouveau après son retrait reste retirée, tant que son entrée
-[est dans la boîte](#recevoir-une-seule-fois) : une récompense donnée de nouveau vient avec une
-nouvelle occurrence — `#2` —, comme les paquets de récompenses numérotent leurs attributions.
+[est dans la boîte](#recevoir-une-seule-fois) : une récompense redonnée arrive avec une nouvelle occurrence, comme
+`Award::occurrence()` de `tilttek/badges`. Le numéro d'une attribution ne suffit pas : un badge perdu puis regagné le
+garde.
 
 ## Caduques
 

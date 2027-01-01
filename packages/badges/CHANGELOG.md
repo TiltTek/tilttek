@@ -54,6 +54,9 @@ The next version is 0.5.0-alpha.
   `decideWith()`.
 - A badge both limited and opened against points takes the member's place before it spends: when the last place went
   meanwhile, the points were spent and no badge given.
+- A badge withdrawn and earned again can be told from the first time: `Award::occurrence()` names each award, and an
+  observer recognises a notice by it. By badge, member and number, as the guide said, it took the new award for the old
+  one and did nothing.
 
 ## 0.4.2-alpha - 2026-12-29
 

@@ -174,6 +174,19 @@ final class BadgeProjectionTest extends TestCase
         self::assertCount(4, $this->observer->told());
     }
 
+    public function testABadgeEarnedAgainKeepsItsNumberAndHasAnotherOccurrence(): void
+    {
+        $journal = $this->journal(['once' => ['revocable' => true, 'criterion' => ['first' => ['verbs' => ['book.read']]]]]);
+        $journal->record(Activity::of('r1', 'member:1', 'book.read', $this->at('2026-11-01 10:00:00')));
+        $journal->cancel('r1');
+        $journal->record(Activity::of('r2', 'member:1', 'book.read', $this->at('2026-11-01 10:00:00')));
+
+        self::assertSame(['awarded once member:1 #1', 'revoked once member:1 #1', 'awarded once member:1 #1'], $this->observer->told());
+        [$first, $revoked, $again] = $this->observer->occurrences;
+        self::assertSame($first, $revoked);
+        self::assertNotSame($first, $again);
+    }
+
     public function testAnAwardNoticeTheObserverFailedIsGivenWhenTheRequestIsRepeated(): void
     {
         $journal = $this->journal(['first' => ['criterion' => ['first' => ['verbs' => ['news.*']]]], 'twice' => ['repeatable' => true, 'criterion' => ['first' => ['verbs' => ['news.*']]]]]);

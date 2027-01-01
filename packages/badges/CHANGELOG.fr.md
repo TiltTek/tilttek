@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65576a0d15f9217889da42a199a3194832d233c62e9a03fb4a128e5b986f9d9b -->
+<!-- phil-dev source-sha256=f489ea8d6dd52962c68aabd84bb9599b81187d0fe5047fdb257e9db2167b579d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -56,6 +56,9 @@ La prochaine version est la 0.5.0-alpha.
   vous : `ClaimStore` déclare `decideWith()`.
 - Un badge à la fois limité et ouvert contre des points prend la place du membre avant de dépenser : quand la dernière
   place partait entre-temps, les points étaient dépensés sans badge.
+- Un badge retiré puis regagné se distingue de la première fois : `Award::occurrence()` nomme chaque attribution, et un
+  observateur reconnaît un avis à elle. Par badge, membre et numéro, comme le disait le guide, il prenait la nouvelle
+  attribution pour l'ancienne et ne faisait rien.
 
 ## 0.4.2-alpha - 2026-12-29
 

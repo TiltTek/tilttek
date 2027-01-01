@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec51af8068d46adfda96ad0f5489d67d2f3b94ad0cb39f4a795e02da5687cbda -->
+<!-- phil-dev source-sha256=d53c3006a3e0bd57bebc9f05edf670e515f907c44aa93ee8428dc674d3920fa1 -->
 <!-- phil-dev source-sha256=0 -->
 # Célébrer
 
@@ -69,20 +69,21 @@ final readonly class CelebrateBadges implements AwardObserver
             'badges',
             'badge',
             'badge.'.$award->badge,
-            $award->badge.'#'.$award->number,
+            $award->occurrence(),
             $award->awardedAt,
         ));
     }
 
     public function revoked(Award $award, Badge $badge): void
     {
-        $this->celebrations->withdraw($award->member, 'badges', $award->badge.'#'.$award->number);
+        $this->celebrations->withdraw($award->member, 'badges', $award->occurrence());
     }
 }
 ```
 
-L'occurrence porte le numéro de l'attribution : un badge répétable obtenu deux fois est donc célébré deux fois, et un
-avis signalé de nouveau est gardé une seule fois. Un niveau de `tilttek/progression` donne `progression`, `level`, la
-clé de la piste et une occurrence faite de la piste, de la saison et du niveau atteint ; une quête de `tilttek/quests`,
-`quests`, `quest`, la clé de la quête et son accomplissement. Chaque écouteur écrit une fois sa source et ses genres :
-les traductions de l'application donnent leurs messages.
+`Award::occurrence()`, de `tilttek/badges` 0.5, distingue chaque attribution : un badge répétable obtenu deux fois est
+célébré deux fois, un badge perdu puis regagné l'est de nouveau, et un avis signalé de nouveau est gardé une seule fois.
+Un niveau de `tilttek/progression` donne `progression`, `level`, la clé de la piste et une occurrence faite de la piste,
+de la saison et du niveau atteint ; une quête de `tilttek/quests`, `quests`, `quest`, la clé de la quête et son
+accomplissement. Chaque écouteur écrit une fois sa source et ses genres : les traductions de l'application donnent leurs
+messages.

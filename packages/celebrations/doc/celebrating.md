@@ -67,19 +67,20 @@ final readonly class CelebrateBadges implements AwardObserver
             'badges',
             'badge',
             'badge.'.$award->badge,
-            $award->badge.'#'.$award->number,
+            $award->occurrence(),
             $award->awardedAt,
         ));
     }
 
     public function revoked(Award $award, Badge $badge): void
     {
-        $this->celebrations->withdraw($award->member, 'badges', $award->badge.'#'.$award->number);
+        $this->celebrations->withdraw($award->member, 'badges', $award->occurrence());
     }
 }
 ```
 
-The occurrence carries the award's number, so a repeatable badge earned twice is celebrated twice, and a notice told
-again is kept once. A level of `tilttek/progression` gives `progression`, `level`, the track's key and an occurrence
-made of the track, the season and the level reached; a quest of `tilttek/quests`, `quests`, `quest`, the quest's key and
-its completion. Each listener writes its source and kinds once; the application's translations give their messages.
+`Award::occurrence()`, from `tilttek/badges` 0.5, tells each award apart: a repeatable badge earned twice is celebrated
+twice, a badge lost and earned again is celebrated again, and a notice told again is kept once. A level of
+`tilttek/progression` gives `progression`, `level`, the track's key and an occurrence made of the track, the season and
+the level reached; a quest of `tilttek/quests`, `quests`, `quest`, the quest's key and its completion. Each listener
+writes its source and kinds once; the application's translations give their messages.

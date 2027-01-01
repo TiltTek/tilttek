@@ -17,7 +17,8 @@ revocable badge, `BadgeRevoked`. Both carry the `Award` and the `Badge`.
 An event is dispatched at least once: when a listener fails, the award keeps its notice due, and the event is
 dispatched again when the projection is handed the entry again — the request repeated, or the next catch-up —, before
 the member's next activity, or through `BadgeProjection::deliver($member)`. A listener must therefore be idempotent: it
-recognises an award by its badge, member and number.
+recognises an award by its member and `Award::occurrence()`. A badge lost and earned again keeps its number, and has
+another occurrence.
 
 ```php
 #[AsEventListener]

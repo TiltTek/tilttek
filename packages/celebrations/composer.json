@@ -29,7 +29,8 @@
     "require-dev": {
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/clock": "^8.2"
+        "symfony/clock": "^8.2",
+        "tilttek/badges": "^0.5@dev"
     },
     "suggest": {
         "ext-intl": "Composes the accented letters faster than the polyfill does."

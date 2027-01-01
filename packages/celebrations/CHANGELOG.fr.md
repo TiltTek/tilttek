@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a835dbe87db8f6a5113082e475235666eae79e5f32b5d5d9ed16a596989e5f -->
+<!-- phil-dev source-sha256=73361994b17041a98e5d60a1d9d125bfb3469c03a0d2022faa0e45d4029b45db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.1.1-alpha.
   s'arrêter à zéro laissait les entrées qu'un grand groupe n'avait pas montrées.
 - Le guide dit qu'une réussite n'est gardée une seule fois, et ne reste retirée, que tant que son entrée est dans la
   boîte.
+- L'écouteur que le guide donne pour les badges fête un badge perdu puis regagné. Il demande `tilttek/badges` 0.5 : dans
+  les deux méthodes du vôtre, remplacez `$award->badge.'#'.$award->number` par `$award->occurrence()`.
 
 ## 0.1.0-alpha - 2026-11-27
 

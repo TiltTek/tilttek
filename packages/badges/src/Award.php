@@ -34,6 +34,17 @@ final readonly class Award
     }
 
     /**
+     * What tells this award of the member from any other, to recognise a notice given again: the badge, the number, and
+     * the cause and moment it was earned. A badge lost and earned again has the same number and another occurrence. At
+     * most 92 visible ASCII characters for a number of ten digits.
+     */
+    public function occurrence(): string
+    {
+        // The timestamp, for a database that keeps the moment to the second in UTC.
+        return \sprintf('%s#%d@%s', $this->badge, $this->number, substr(hash('sha256', $this->awardedAt->getTimestamp()."\n".$this->cause), 0, 16));
+    }
+
+    /**
      * The award as plain values, for an export.
      *
      * @return array{badge: string, member: string, number: int, awarded_at: string, cause: ?string, manual: bool}

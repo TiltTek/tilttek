@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bac400327066047eff26aad5209e7c958a31ecd52329761f1c0f6209db3dda2e -->
+<!-- phil-dev source-sha256=b5ae8e9a3b40681ab25daeb4380794f69171f51860ba3696d5a12798f34cb46c -->
 # Attribuer à partir de l'activité
 
 Le bundle enregistre `Tilttek\Badges\BadgeProjection` avec l'étiquette `tilttek_activity.projection` :
@@ -18,7 +18,8 @@ un badge révocable, il reçoit `BadgeRevoked`. Les deux portent l'`Award` et le
 Un événement est réparti au moins une fois : quand un écouteur échoue, l'attribution garde son avis dû, et l'événement
 est réparti de nouveau quand l'entrée est remise à la projection — la requête répétée, ou le rattrapage suivant —, avant
 la prochaine activité du membre, ou par `BadgeProjection::deliver($member)`. Un écouteur doit donc être idempotent : il
-reconnaît une attribution à son badge, son membre et son numéro.
+reconnaît une attribution à son membre et à `Award::occurrence()`. Un badge perdu puis regagné garde son numéro, et a
+une autre occurrence.
 
 ```php
 #[AsEventListener]

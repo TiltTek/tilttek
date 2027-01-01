@@ -40,7 +40,7 @@ use Tilttek\Badges\Store\ProgressStore;
  * was told; an award withdrawn stays in the store until the observer was told, and is removed then. When the observer
  * fails, the notice stays due: the activity handed again — the same request repeated, or a catch-up —, the member's
  * next activity, or `deliver()` gives it. The observer may thus be told twice of the same award, and must be
- * idempotent: it recognises an award by its badge, member and number.
+ * idempotent: it recognises an award by its member and `Award::occurrence()`.
  */
 final class BadgeProjection implements Projection
 {
