@@ -196,10 +196,10 @@ final class ActivityWebhooksTest extends TestCase
         try {
             $this->deliver($subscriptions);
             self::fail('The delivery was dropped.');
-        } catch (RecoverableMessageHandlingException $exception) {
-            self::assertSame('The entry at position 2 cannot be read yet.', $exception->getMessage());
-            self::assertFalse($exception->forceRetry(), 'The max_retries of the transport ends the retries.');
-            self::assertSame(10_000, $exception->getRetryDelay());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame('The entry at position 2 cannot be read yet.', $recoverableMessageHandlingException->getMessage());
+            self::assertFalse($recoverableMessageHandlingException->forceRetry(), 'The max_retries of the transport ends the retries.');
+            self::assertSame(10_000, $recoverableMessageHandlingException->getRetryDelay());
         }
 
         self::assertCount(1, $this->sent);
@@ -218,8 +218,8 @@ final class ActivityWebhooksTest extends TestCase
         try {
             $handler(new DeliverActivityWebhook('stats', 1));
             self::fail('The delivery was dropped.');
-        } catch (RecoverableMessageHandlingException $exception) {
-            self::assertSame(60_000, $exception->getRetryDelay());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(60_000, $recoverableMessageHandlingException->getRetryDelay());
         }
     }
 

@@ -42,8 +42,8 @@ final class SymfonyProjectionLockTest extends TestCase
         try {
             $lock->hold('points', false, static fn (): int => throw new RuntimeException('Stopped.'));
             self::fail('The failure was swallowed.');
-        } catch (RuntimeException $exception) {
-            self::assertSame('Stopped.', $exception->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('Stopped.', $runtimeException->getMessage());
         }
 
         self::assertSame(1, $lock->hold('points', false, static fn (): int => 1));

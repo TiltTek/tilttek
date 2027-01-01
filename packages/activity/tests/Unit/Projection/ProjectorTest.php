@@ -307,6 +307,7 @@ final class ProjectorTest extends TestCase
         yield 'a period, then a shorter one' => ['2026-11-01', '2026-12-01', '2026-11-01', [2, 3]];
         yield 'a period, then a longer one' => ['2026-12-01', '2026-11-01', '2026-11-01', [2, 3]];
         yield 'a period, then everything' => ['2026-11-01', null, null, [1, 2, 3]];
+        yield 'everything, then a start before the moments of a journal' => [null, '1969-12-31', null, [1, 2, 3]];
         yield 'a start before the moments of a journal' => ['1969-12-31', '2026-11-01', null, [1, 2, 3]];
     }
 

@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tilttek\Activity\Activity;
+use Tilttek\Activity\Contract\ProjectionLock;
 use Tilttek\Activity\Entry;
 use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\Activity\Projection\InMemoryCheckpoints;
@@ -39,6 +40,7 @@ final class ProjectorLockTest extends TestCase
         $this->append('a');
         $lock = new HeldLock();
         $lock->held = ['counter' => true];
+
         $counter = new Counter();
         $projector = $this->projector($lock);
 
@@ -95,11 +97,23 @@ final class ProjectorLockTest extends TestCase
         $this->append('a');
         $lock = new HeldLock();
         $lock->held = ['counter' => true];
+
         $counter = new Counter();
 
         self::assertSame(1, $this->projector($lock)->rebuild($counter));
         self::assertSame([1], $counter->applied);
         self::assertSame('wait', $lock->told[0]);
+    }
+
+    public function testARebuildThatNeverGetsTheLockAppliesNothing(): void
+    {
+        $this->append('a');
+        $lock = self::createStub(ProjectionLock::class);
+        $lock->method('hold')->willReturn(null);
+        $counter = new Counter();
+
+        self::assertSame(0, new Projector($this->log, $this->checkpoints, lock: $lock)->rebuild($counter));
+        self::assertSame([], $counter->resets);
     }
 
     public function testTheLockIsKeptAfterEachBatchAndTheReset(): void

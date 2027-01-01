@@ -226,6 +226,7 @@ final class PointsProjectionTest extends TestCase
         $projector = new Projector($this->log, new InMemoryCheckpoints());
         $journal->record(Activity::of('a', 'member:1', 'game.played', $this->at('2026-11-01 08:00:00')));
         $journal->record(Activity::of('b', 'member:1', 'game.played', $this->at('2026-11-05 08:00:00')));
+
         $projector->catchUp($projection);
         $journal->cancel('a');
 

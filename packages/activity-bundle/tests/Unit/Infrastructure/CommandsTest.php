@@ -97,6 +97,7 @@ final class CommandsTest extends TestCase
     {
         $tester = $this->tester('tilttek:activity:catch-up');
         $tester->execute([]);
+
         $this->log->append(Activity::of('d', 'member:2', 'game.won', new DateTimeImmutable('2026-11-03 00:00:00 UTC')), new DateTimeImmutable());
 
         $tester->execute([]);
@@ -178,6 +179,7 @@ final class CommandsTest extends TestCase
         // Two entries left, four positions: those erased count.
         $this->log->eraseMember(ResourceReference::of('member', '1'));
         $this->log->append(Activity::of('d', 'member:2', 'game.won', new DateTimeImmutable('2026-11-03 00:00:00 UTC')), new DateTimeImmutable());
+
         $tester->execute([]);
         self::assertContains('points       4', $this->lines($tester));
 
