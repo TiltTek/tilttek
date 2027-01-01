@@ -16,6 +16,8 @@ La prochaine version est la 0.5.0-alpha.
 - Effacer un membre retire aussi son nom des décisions prises sur les demandes des autres : `ClaimStore::eraseMember()`
   écrit `erased:member` comme relecteur. Le magasin d'une application fait de même ; relancez-le pour les membres déjà
   effacés.
+- `Gallery::alsoHeldBy()` ne nomme plus les membres qui montrent un badge caché, inconnu ici comme un brouillon, ni
+  personne quand le site a fermé le catalogue.
 
 ### Modifié
 

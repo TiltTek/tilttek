@@ -15,6 +15,8 @@ The next version is 0.5.0-alpha.
 - Erasing a member also takes their name out of the decisions they made on others' claims: `ClaimStore::eraseMember()`
   writes `erased:member` as the reviewer. An application's own store does the same; run it again for the members
   already erased.
+- `Gallery::alsoHeldBy()` no longer names the members who show a hidden badge, unknown there like a draft, nor anyone
+  when the site closed the catalog.
 
 ### Changed
 

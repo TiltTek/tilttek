@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a988831b0e41f8b4f2cb9ec4958e2609080f8c51509d3149ea9a964c3144d2f4 -->
+<!-- phil-dev source-sha256=6634a570b635c68388415cfd3774f7f2ccae8f7e4af44ce37b7b32d2db703e26 -->
 # Le côté public : catalogue, détenteurs, amis
 
 ## Le catalogue public
@@ -20,7 +20,8 @@ $next = $gallery->alsoHeldBy('ten-games', limit: 20, after: end($members));
 
 Les membres viennent de `Contract\Earners`, ordonnés par référence ; un membre qui montre un badge retiré depuis est
 laissé de côté. `Store\InMemoryProfileStore` l'implémente en mémoire ; une base de données répond par une seule requête
-sur les badges montrés. Un brouillon lève `UnknownBadge`.
+sur les badges montrés. Un brouillon ou un badge caché lève `UnknownBadge`, et un catalogue fermé
+`AccessDenied`.
 
 ## Comparer avec un ami
 
