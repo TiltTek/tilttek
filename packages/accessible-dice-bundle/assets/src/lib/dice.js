@@ -29,6 +29,13 @@ export function expression(dice, notation, modifier, most) {
 }
 
 /**
+ * A number with the minus sign a screen reader says as "minus", where a hyphen may be read as a dash or not at all.
+ */
+function signed(number) {
+    return number < 0 ? `\u2212${-number}` : String(number);
+}
+
+/**
  * A sentence with its placeholders replaced: `fill('Total %total%', { '%total%': 8 })`.
  */
 export function fill(sentence, parameters) {
@@ -49,7 +56,7 @@ export function announcement(view, sentences) {
             true === die.kept ? String(die.label) : fill(sentences.dropped, { '%die%': die.label }),
         );
         const outcome = Number.isInteger(result.total)
-            ? fill(sentences.total, { '%total%': result.total })
+            ? fill(sentences.total, { '%total%': signed(result.total) })
             : 'string' === typeof result.text && '' !== result.text
               ? fill(sentences.gave, { '%text%': result.text })
               : String(sentences.nothing ?? '');
@@ -86,7 +93,7 @@ export function viewOf(entry, labels = {}, name = null) {
                 for (const die of Array.isArray(set.dice) ? set.dice : []) {
                     const face =
                         'string' === typeof die.face && Object.hasOwn(faces, die.face) ? faces[die.face] : null;
-                    dice.push({ label: null === face ? String(die.value) : String(face), kept: true === die.kept });
+                    dice.push({ label: null === face ? signed(die.value) : String(face), kept: true === die.kept });
                 }
             }
 
@@ -95,7 +102,7 @@ export function viewOf(entry, labels = {}, name = null) {
             return {
                 expression: String(result.expression ?? ''),
                 total: Number.isInteger(result.total) ? result.total : null,
-                text: output.map((item) => String(item)).join(', '),
+                text: output.map((item) => (Number.isInteger(item) ? signed(item) : String(item))).join(', '),
                 dice,
             };
         }),

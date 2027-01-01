@@ -86,8 +86,8 @@ final readonly class RollAnnouncer
 
             $modifier = $this->modifier($instruction->expression);
             $lines[] = null === $modifier
-                ? $this->words->word('line.dice', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%total%' => $this->signed($total)], $locale)
-                : $this->words->word('line.modified', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%modifier%' => $this->signed($modifier, true), '%total%' => $this->signed($total)], $locale);
+                ? $this->words->word('line.dice', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%total%' => Words::number($total)], $locale)
+                : $this->words->word('line.modified', ['%expression%' => $expression, '%dice%' => implode(', ', $dice), '%modifier%' => Words::number($modifier, true), '%total%' => Words::number($total)], $locale);
         }
 
         return implode(' ', $lines);
@@ -117,22 +117,9 @@ final readonly class RollAnnouncer
         return null === $left && null === $right ? null : ($left ?? 0) + ($right ?? 0);
     }
 
-    /**
-     * A number with the minus sign a screen reader says as "minus", where a hyphen may be read as a dash; a modifier
-     * also with its plus sign.
-     */
-    private function signed(int $number, bool $plus = false): string
-    {
-        return match (true) {
-            $number < 0 => "\u{2212}".abs($number),
-            $plus && $number > 0 => '+'.$number,
-            default => (string) $number,
-        };
-    }
-
     private function die(RolledDie $die, ?string $locale): string
     {
-        $word = $die->face instanceof Face ? $this->words->label($die->face->label, $locale) : \sprintf('%d', $die->value);
+        $word = $die->face instanceof Face ? $this->words->label($die->face->label, $locale) : Words::number($die->value);
 
         return $die->kept ? $word : $this->words->word('roll.dropped', ['%die%' => $word], $locale);
     }
@@ -143,10 +130,10 @@ final readonly class RollAnnouncer
     private function outcome(?int $total, int|string|array $output, ?string $locale): string
     {
         if (null !== $total) {
-            return $this->words->word('roll.total', ['%total%' => $total], $locale);
+            return $this->words->word('roll.total', ['%total%' => Words::number($total)], $locale);
         }
 
-        $text = implode(', ', array_map(fn (int|string $item): string => \is_int($item) ? \sprintf('%d', $item) : $this->words->label($item, $locale), Outputs::items($output)));
+        $text = implode(', ', array_map(fn (int|string $item): string => \is_int($item) ? Words::number($item) : $this->words->label($item, $locale), Outputs::items($output)));
 
         return '' === $text ? $this->words->word('roll.nothing', [], $locale) : $this->words->word('roll.gave', ['%text%' => $text], $locale);
     }

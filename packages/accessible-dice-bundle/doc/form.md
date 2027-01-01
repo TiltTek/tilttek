@@ -49,7 +49,8 @@ the table's tower instead: `$tower->roll($table, $dice->expression(...), $member
 
 The sentence names every die — a face of a custom die by its label —, says a die that did not count, then the total
 or what the roll gave: `Aelis rolled. 2d6+1: 4, 3. Total 8.` The form announces the `result` it is given;
-`accessible_dice_announcement(result, name)` gives the same sentence elsewhere, and `RollAnnouncer` in PHP.
+`accessible_dice_announcement(result, name)` gives the same sentence elsewhere, and `RollAnnouncer` in PHP. A
+negative number takes the minus sign, U+2212, as on one line.
 
 ## The roll on one line
 

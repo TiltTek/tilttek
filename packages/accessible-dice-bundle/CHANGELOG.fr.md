@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c02107bc68957d73c6ff7220fc76596bc0628ce672d32896a08a1000bcd9b99 -->
+<!-- phil-dev source-sha256=ea922eb22b7e6e2762173f28ae8a3375d55150e48cd87c260f38f5d577c24bdc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ La prochaine version est la 0.2.0-alpha.
 - Un modificateur vidé compte pour zéro : le jet était refusé, alors que le champ est facultatif.
 - Les nombres entiers qu'un champ numérique accepte, `02`, `2.0` ou `1e1`, sont lus comme tels par le serveur et par
   l'expression affichée : le serveur les refusait, et la page montrait un dé pour `1e1`.
+- Un total négatif est annoncé avec le signe moins, U+2212, dans la page comme en PHP ; de même un dé négatif, un nombre
+  négatif dans une liste et la valeur d'une face : un lecteur d'écran peut taire un trait d'union, et dire 3 pour −3.
 
 ## 0.1.10-alpha - 2026-12-29
 

@@ -95,6 +95,17 @@ test('an entry the tower pushes, its faces named by the labels of the page', () 
     );
 });
 
+test('a negative number takes the minus sign, and a text its own', () => {
+    const dice = [{ value: -1, kept: true }, { value: -1, kept: false }, { value: 0, kept: true }];
+    const entry = { results: [{ expression: '3dF-1', total: -3, sets: [{ dice }] }, { expression: '3L[a,-2]', output: ['a', -2, '-3'] }] };
+
+    assert.equal(
+        announcementOf({ entry }, sentences),
+        '3dF-1: \u22121, \u22121 not counted, 0. Total \u22123. 3L[a,-2]: Result: a, \u22122, -3.',
+    );
+    assert.equal(announcementOf({ view: { results: [{ expression: '1-1', total: 0 }] } }, sentences), '1-1: Total 0.');
+});
+
 test('the detail of a tower event: its entry, else its view, else its text', () => {
     const view = { name: null, results: [{ expression: '1d4', total: 3, text: null, dice: [{ label: '3', kept: true }] }] };
 

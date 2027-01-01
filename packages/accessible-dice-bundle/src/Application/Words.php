@@ -48,6 +48,19 @@ final readonly class Words
     }
 
     /**
+     * A number with the minus sign a screen reader says as "minus", where a hyphen may be read as a dash or not at all;
+     * a modifier also with its plus sign.
+     */
+    public static function number(int $number, bool $plus = false): string
+    {
+        return match (true) {
+            $number < 0 => "\u{2212}".abs($number),
+            $plus && $number > 0 => '+'.$number,
+            default => (string) $number,
+        };
+    }
+
+    /**
      * @param array<string, string|int> $parameters
      */
     public function word(string $key, array $parameters = [], ?string $locale = null): string

@@ -66,6 +66,17 @@ final class RollAnnouncerTest extends TestCase
         self::assertSame('0 : Aucun résultat.', new RollAnnouncer(new Words(Dice::translator()))->announce($nothing));
     }
 
+    public function testANegativeNumberTakesTheMinusSign(): void
+    {
+        $french = new RollAnnouncer(new Words(Dice::translator()));
+
+        self::assertSame("1d1-4: 1. Total \u{2212}3.", new RollAnnouncer()->announce(Dice::roll('1d1-4')));
+        self::assertSame("1d1-4 : 1. Total \u{2212}3.", $french->announce(Dice::roll('1d1-4')));
+        self::assertSame('1d1-1: 1. Total 0.', new RollAnnouncer()->announce(Dice::roll('1d1-1')));
+        self::assertSame("1dF: \u{2212}1. Total \u{2212}1.", new RollAnnouncer()->announce(Dice::roll('1dF')));
+        self::assertSame("1dF: \u{2212}1, total \u{2212}1.", new RollAnnouncer()->line(Dice::roll('1dF')));
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */

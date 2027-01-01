@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c5dc2511440c495f0faba38935ff109c5739753f0bd7d0d71bbbccae9c31db4 -->
+<!-- phil-dev source-sha256=c4ce989c75be5afbc788d8212cced7ce8ff46f33e5593f37ac5e2d0fa6f98bcc -->
 # Le formulaire
 
 ```twig
@@ -51,6 +51,7 @@ une tour de dés, lancez plutôt dans la tour de la table : `$tower->roll($table
 La phrase nomme chaque dé — la face d'un dé personnalisé par son libellé —, dit un dé qui n'a pas compté, puis le total
 ou ce que le jet a donné : `Aelis rolled. 2d6+1: 4, 3. Total 8.` Le formulaire annonce le `result` qu'on lui donne ;
 `accessible_dice_announcement(result, name)` donne la même phrase ailleurs, et `RollAnnouncer` en PHP.
+Un nombre négatif prend le signe moins, U+2212, comme sur une ligne.
 
 ## Le jet sur une ligne
 

@@ -19,6 +19,8 @@ The next version is 0.2.0-alpha.
 - An emptied modifier counts as zero: the roll was refused, although the field is optional.
 - The whole numbers a number field accepts, `02`, `2.0` or `1e1`, are read as such by the server and by the expression
   shown: the server refused them, and the page showed one die for `1e1`.
+- A negative total is announced with the minus sign, U+2212, on the page as in PHP, and so are a negative die, a
+  negative number in a list and the value of a face: a screen reader may leave a hyphen out, and say 3 for −3.
 
 ## 0.1.10-alpha - 2026-12-29
 

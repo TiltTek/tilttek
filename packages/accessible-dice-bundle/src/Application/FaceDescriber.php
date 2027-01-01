@@ -41,7 +41,7 @@ final readonly class FaceDescriber
         }
 
         if (null !== $face->value) {
-            $details[] = $this->words->word('face.value', ['%value%' => $face->value], $locale);
+            $details[] = $this->words->word('face.value', ['%value%' => Words::number($face->value)], $locale);
         }
 
         $description = [] === $details ? $label : $this->words->word('face.description', ['%label%' => $label, '%details%' => implode(', ', $details)], $locale);
