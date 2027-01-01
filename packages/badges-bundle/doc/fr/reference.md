@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbf897e44c586243e60512b07768951b9797ae7905c5807ce313539c96d1415d -->
+<!-- phil-dev source-sha256=e5b72d1280228d6c52812f903b97d82bb66c3ca8211bf0880fbebc3b87665dfd -->
 # Référence
 
 | Classe | Rôle |
@@ -15,5 +15,11 @@
 | `Infrastructure\Projection\SkippingAwardStore` | Les attributions telles que la projection les garde : saute et journalise celle qui est refusée avec `IdentifierTaken` |
 | `Infrastructure\Twig\BadgesExtension` | Les fonctions Twig |
 | `Infrastructure\Console\AwardCommand`, `RevokeCommand`, `ListCommand` | Les commandes |
+| `Application\Contract\MemberResolver` | Qui lit un code : écrit par l'application |
+| `Infrastructure\Http\ScanController` | La page où mène le code QR d'un badge |
+| `Infrastructure\Scan\ScanDesk` | Donne le badge d'un code, ou garde le code dans la session d'un visiteur jusqu'à ce qu'il ait un compte |
+| `Infrastructure\Scan\ClaimOnSignIn` | Donne le badge gardé quand il se connecte |
+| `Infrastructure\Scan\ScanAttempts` | Compte les codes qui ne donnent rien |
+| `Infrastructure\Scan\ScanLinks`, `Infrastructure\Console\ScanUrlCommand` | L'adresse à mettre dans le code QR |
 | `Infrastructure\OpenBadges\BadgeCredentials` | Délivre le badge d'un membre comme une attestation |
 | `Infrastructure\Privacy\BadgesPrivacy` | Le module de `phil/privacy-bundle` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=697ada75e23d46d472ca42972b317e33c1cb007c1fb6b288da825987e88e54eb -->
+<!-- phil-dev source-sha256=46c2badb07646455195ab2a6e99b7f2cfd7784819a9af7fccf7ccf34275bba74 -->
 # Attribuer à partir de l'activité
 
 Le bundle enregistre `Tilttek\Badges\BadgeProjection` avec l'étiquette `tilttek_activity.projection` :
@@ -32,7 +32,24 @@ final readonly class CongratulateMember
 }
 ```
 
-Une attribution faite à la main ne répartit rien : l'application qui la fait est au courant.
+`BadgeAwarded` est aussi réparti pour un badge reçu [par son code QR](scan-codes.md).
+
+## À la main
+
+L'équipe attribue n'importe quel badge avec `Badges::award()`, ou avec [la commande](commands.md) : quels que soient son
+critère et les dates de son code. La raison est gardée comme cause de l'attribution, que montre l'export du membre. Qui
+peut le faire est à vérifier par l'application :
+
+```php
+#[IsGranted('ROLE_ADMIN')]
+public function award(ResourceReference $member, string $badge, string $reason): void
+{
+    $this->badges->award($member, $badge, $reason); // after the form and its CSRF token are checked
+}
+```
+
+Un badge qui n'est pas répétable et qui est déjà détenu n'est pas attribué de nouveau. `Badges::revoke()` retire une
+attribution faite à la main. Une attribution faite à la main ne répartit rien : l'application qui la fait est au courant.
 
 ## Reconstructions
 

@@ -13,6 +13,14 @@ tilttek_badges:
     open_badges:
         enabled: false           # needs phil/open-badges-bundle, which holds the issuer and its key
         achievement_url: ~       # e.g. https://example.org/badges/{code}
+    scan_codes:
+        enabled: false           # the badges handed out by a QR code
+        key: ~                   # at least 32 bytes, from a secret
+        sign_in_route: ~         # where a visitor signs in or creates their account
+        layout: base.html.twig   # the template the screen extends
+        attempts:
+            limit: 20            # codes that give nothing, per member or visitor's address
+            seconds: 600
     privacy:
         member_kind: member      # a data subject 44 is the member member:44
 ```
@@ -20,7 +28,7 @@ tilttek_badges:
 ## Badges
 
 Each badge, by code, takes `name`, `description`, `image`, `repeatable`, `hidden`, `revocable`, `archived`,
-`draft`, `set`, `tier` (`series`, `rank`), the settings of the next table and its `criterion`, one of:
+`draft`, `set`, `scan`, `tier` (`series`, `rank`), the settings of the next table and its `criterion`, one of:
 
 | Criterion | Keys |
 |---|---|
@@ -59,6 +67,7 @@ Some settings need a service of the application. Without it, the container does 
 | `limit` | `Tilttek\Badges\Contract\Holders` |
 | `price` | `Tilttek\Badges\Contract\Wallet` |
 | `requestable`, `nominable` | `Tilttek\Badges\Contract\ClaimStore` |
+| `scan` | `scan_codes` enabled, and what they need: see [Badges handed out by a QR code](scan-codes.md) |
 
 A `draft` badge without a `Tilttek\Badges\Contract\Team` service is earned by no one. `Claims` and `Unlocks` stay the
 application's to build.

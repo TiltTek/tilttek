@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tilttek\Badges;
 
+use DateMalformedStringException;
+use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
 use Tilttek\Badges\Criterion\CriterionReader;
@@ -111,9 +113,9 @@ final readonly class Catalog
     /**
      * The catalog from plain values, as a configuration holds them: by code, a name, a description, an image, whether
      * the badge is repeatable, hidden, revocable, archived or a draft, its tier, its set, its limit, its price —
-     * `amount`, `unlock` and `currency` —, whether it is requestable or nominable, and its criterion as `CriterionReader`
-     * reads it; the sets by code, with their version, whether they are additional, and their tiers and
-     * rewards as `tilttek/sets` reads them.
+     * `amount`, `unlock` and `currency` —, whether it is requestable or nominable, the dates of its scan code —
+     * `since`, `until` and `revision` —, and its criterion as `CriterionReader` reads it; the sets by code, with their
+     * version, whether they are additional, and their tiers and rewards as `tilttek/sets` reads them.
      *
      * @param array<array-key, mixed> $badges
      * @param array<array-key, mixed> $sets
@@ -121,11 +123,12 @@ final readonly class Catalog
     public static function fromArray(array $badges, string $timezone = 'UTC', array $sets = []): self
     {
         try {
-            $reader = new CriterionReader(new DateTimeZone($timezone));
+            $zone = new DateTimeZone($timezone);
         } catch (Throwable) {
             throw InvalidBadge::because(\sprintf('"%s" is not a timezone.', $timezone));
         }
 
+        $reader = new CriterionReader($zone);
         $list = [];
 
         foreach ($badges as $code => $values) {
@@ -157,6 +160,7 @@ final readonly class Catalog
                 self::price($values, $code),
                 true === ($values['requestable'] ?? false),
                 true === ($values['nominable'] ?? false),
+                self::scan($values, $code, $zone),
             );
         }
 
@@ -331,6 +335,45 @@ final readonly class Catalog
         }
 
         return new PointsPrice($price['amount'], Unlock::from($unlock), self::text($price, 'currency', $code));
+    }
+
+    /**
+     * @param array<array-key, mixed> $values
+     */
+    private static function scan(array $values, string $code, DateTimeZone $timezone): ?ScanWindow
+    {
+        $scan = $values['scan'] ?? null;
+
+        if (null === $scan) {
+            return null;
+        }
+
+        $revision = \is_array($scan) ? $scan['revision'] ?? 1 : null;
+
+        if (!\is_array($scan) || !\is_int($revision)) {
+            throw InvalidBadge::because(\sprintf('The scan code of the badge "%s" has the dates "since" and "until", and an integer revision.', $code));
+        }
+
+        return new ScanWindow(self::scanDate($scan, 'since', $code, $timezone), self::scanDate($scan, 'until', $code, $timezone), $revision);
+    }
+
+    /**
+     * A full date only: "tomorrow", or an empty text, would move with the clock.
+     *
+     * @param array<array-key, mixed> $scan
+     */
+    private static function scanDate(array $scan, string $key, string $code, DateTimeZone $timezone): DateTimeImmutable
+    {
+        $value = $scan[$key] ?? null;
+
+        try {
+            if (\is_string($value) && 1 === preg_match('/^\d{4}-\d{2}-\d{2}(?!\d)/', $value)) {
+                return new DateTimeImmutable($value, $timezone);
+            }
+        } catch (DateMalformedStringException) {
+        }
+
+        throw InvalidBadge::because(\sprintf('The "%s" of the scan code of the badge "%s" is a date in quotes, "2027-02-13" or "2027-02-13 09:00".', $key, $code));
     }
 
     /**

@@ -19,6 +19,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Tilttek\Badges\BadgeProjection;
 use Tilttek\Badges\Badges;
 use Tilttek\Badges\Catalog;
@@ -28,6 +29,7 @@ use Tilttek\Badges\Contract\Team;
 use Tilttek\Badges\Evaluator;
 use Tilttek\Badges\Exception\InvalidBadge;
 use Tilttek\Badges\Measures;
+use Tilttek\Badges\ScanCodes;
 use Tilttek\Badges\Store\AwardStore;
 use Tilttek\Badges\Store\GrantStore;
 use Tilttek\Badges\Store\InMemoryAwardStore;
@@ -36,9 +38,11 @@ use Tilttek\Badges\Store\InMemoryProfileStore;
 use Tilttek\Badges\Store\InMemoryProgressStore;
 use Tilttek\Badges\Store\ProfileStore;
 use Tilttek\Badges\Store\ProgressStore;
+use Tilttek\BadgesBundle\Application\Contract\MemberResolver;
 use Tilttek\BadgesBundle\Infrastructure\Console\AwardCommand;
 use Tilttek\BadgesBundle\Infrastructure\Console\ListCommand;
 use Tilttek\BadgesBundle\Infrastructure\Console\RevokeCommand;
+use Tilttek\BadgesBundle\Infrastructure\Console\ScanUrlCommand;
 use Tilttek\BadgesBundle\Infrastructure\DependencyInjection\BadgesServices;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\BadgesSchemaListener;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalAwardStore;
@@ -46,9 +50,14 @@ use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalGrantStore;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalProfileStore;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\DbalProgressStore;
 use Tilttek\BadgesBundle\Infrastructure\Event\DispatchingObserver;
+use Tilttek\BadgesBundle\Infrastructure\Http\ScanController;
 use Tilttek\BadgesBundle\Infrastructure\OpenBadges\BadgeCredentials;
 use Tilttek\BadgesBundle\Infrastructure\Privacy\BadgesPrivacy;
 use Tilttek\BadgesBundle\Infrastructure\Projection\SkippingAwardStore;
+use Tilttek\BadgesBundle\Infrastructure\Scan\ClaimOnSignIn;
+use Tilttek\BadgesBundle\Infrastructure\Scan\ScanAttempts;
+use Tilttek\BadgesBundle\Infrastructure\Scan\ScanDesk;
+use Tilttek\BadgesBundle\Infrastructure\Scan\ScanLinks;
 use Tilttek\BadgesBundle\Infrastructure\Twig\BadgesExtension;
 use Tilttek\BadgesBundle\TilttekBadgesBundle;
 
@@ -96,6 +105,32 @@ final class TilttekBadgesBundleTest extends TestCase
         self::assertEquals([new Reference(Badges::class), 'badges'], $container->getDefinition(BadgesExtension::class)->getArguments());
         self::assertSame(['twig.attribute_extension' => [[]], 'twig.runtime' => [[]]], $container->getDefinition(BadgesExtension::class)->getTags());
         self::assertTrue($container->getDefinition(BadgesExtension::class)->isPublic());
+    }
+
+    public function testTheScanCodes(): void
+    {
+        $container = $this->load(['scan_codes' => ['key' => 'secret', 'sign_in_route' => 'sign_in']]);
+
+        self::assertEquals([new Reference(Badges::class), 'secret', new Reference('clock')], $container->getDefinition(ScanCodes::class)->getArguments());
+        self::assertEquals([new Reference(ScanCodes::class), new Reference(EventDispatcherInterface::class), new Reference('clock')], $container->getDefinition(ScanDesk::class)->getArguments());
+        self::assertEquals([new Reference(ScanCodes::class), new Reference('router')], $container->getDefinition(ScanLinks::class)->getArguments());
+        self::assertSame(['twig.attribute_extension' => [[]], 'twig.runtime' => [[]]], $container->getDefinition(ScanLinks::class)->getTags());
+        self::assertEquals([new Reference(BadgesServices::SCAN_ATTEMPTS)], $container->getDefinition(ScanAttempts::class)->getArguments());
+        self::assertSame(['id' => 'tilttek_badges.scan_attempts', 'policy' => 'sliding_window', 'limit' => 20, 'interval' => '600 seconds'], $container->getDefinition(BadgesServices::SCAN_ATTEMPTS)->getArgument(0));
+        self::assertEquals([new Reference('cache.app')], $container->getDefinition(BadgesServices::SCAN_ATTEMPTS.'.storage')->getArguments());
+        self::assertSame(['sign_in', 'base.html.twig'], \array_slice($container->getDefinition(ScanController::class)->getArguments(), 9));
+        self::assertSame(['controller.service_arguments' => [[]]], $container->getDefinition(ScanController::class)->getTags());
+        self::assertEquals([new Reference(ScanDesk::class), new Reference(MemberResolver::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(ClaimOnSignIn::class)->getArguments());
+        self::assertSame(['kernel.event_listener' => [['event' => LoginSuccessEvent::class]]], $container->getDefinition(ClaimOnSignIn::class)->getTags());
+        self::assertEquals([new Reference(ScanLinks::class)], $container->getDefinition(ScanUrlCommand::class)->getArguments());
+        self::assertSame(['console.command' => [[]]], $container->getDefinition(ScanUrlCommand::class)->getTags());
+
+        foreach ([ScanCodes::class, ScanDesk::class, ScanLinks::class, ScanController::class] as $service) {
+            self::assertTrue($container->getDefinition($service)->isPublic());
+        }
+
+        $smallest = $this->load(['scan_codes' => ['key' => 'secret', 'sign_in_route' => 'sign_in', 'attempts' => ['limit' => 1, 'seconds' => 1]]]);
+        self::assertSame(['id' => 'tilttek_badges.scan_attempts', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '1 seconds'], $smallest->getDefinition(BadgesServices::SCAN_ATTEMPTS)->getArgument(0));
     }
 
     public function testThePrivacyModuleWhenPhilPrivacyBundleIsInstalled(): void
@@ -236,6 +271,8 @@ final class TilttekBadgesBundleTest extends TestCase
      */
     public static function wrongConfigurations(): iterable
     {
+        yield 'no scan attempt' => [['scan_codes' => ['key' => 'secret', 'sign_in_route' => 'sign_in', 'attempts' => ['limit' => 0]]]];
+        yield 'scan attempts in no time' => [['scan_codes' => ['key' => 'secret', 'sign_in_route' => 'sign_in', 'attempts' => ['seconds' => 0]]]];
         yield 'store' => [['store' => 'redis']];
         yield 'showcase' => [['showcase_size' => 0]];
         yield 'awards per activity' => [['max_awards_per_activity' => 0]];

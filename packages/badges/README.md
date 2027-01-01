@@ -43,6 +43,7 @@ awards, progress, `Profile`, `Showcase`, sharing, consents, erasure.
 | `Census`, `Rarity`, `RarityScale`: rarity among the active members, from 20 members and 5 holders, labels; no removal of a held badge | Implemented and tested |
 | `Claims`: requests with a justification and nominations by peers in one review queue, approved by hand, capped, no nomination after a refusal | Implemented and tested |
 | `Unlocks`: badges against earned points, by a gesture or automatically; limits for the first members, through `Contract\Holders` | Implemented and tested |
+| `ScanCodes`: a badge given by one code at an event, between two dates, once per member | Implemented and tested |
 | `Gallery`, `Comparisons`: the public catalog, the members who show a badge, comparing shown badges with a friend | Implemented and tested |
 | Criteria: `Count` (and first times), `Total`, `Streak`, `Measure`, `Manual`, `AtLeast` (all or some), periods and context conditions in `Scope`, `CriterionReader` | Implemented and tested |
 | `BadgeProjection` and `Evaluator`: contributions once per activity, awards and repeats, withdrawals, rebuilds without announcing again | Implemented and tested |

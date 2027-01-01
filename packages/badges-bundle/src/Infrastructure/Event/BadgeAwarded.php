@@ -8,8 +8,8 @@ use Tilttek\Badges\Award;
 use Tilttek\Badges\Badge;
 
 /**
- * Dispatched when a member earns a badge through their activity: the application notifies them, or shows it at once.
- * An award made by hand is the application's own act, and dispatches nothing.
+ * Dispatched when a member earns a badge through their activity, or receives one by its scan code: the application
+ * notifies them, or shows it at once. An award made by hand is the application's own act, and dispatches nothing.
  */
 final readonly class BadgeAwarded
 {

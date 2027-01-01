@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43b5ea6699fc6c35ce28f01c5698ee8bcc4a501573ebda40d3028eb8e95f3de0 -->
+<!-- phil-dev source-sha256=43c6c3edaeb8cf7c9f99561fece632f140d82d715a543339fc84377741bd7960 -->
 # tilttek/badges
 
 **Des badges que vos membres gagnent par ce qu'ils font et qu'ils montrent quand ils le choisissent.**
@@ -45,6 +45,7 @@ attributions, progression, `Profile`, `Showcase`, partage, consentements, efface
 | `Census`, `Rarity`, `RarityScale` : rareté parmi les membres actifs, à partir de 20 membres et de 5 détenteurs, libellés ; pas de retrait d'un badge détenu | Implémenté et testé |
 | `Claims` : demandes justifiées et nominations par les pairs dans une même file d'examen, approuvées à la main, plafonnées, sans nomination après un refus | Implémenté et testé |
 | `Unlocks` : badges contre des points gagnés, par un geste ou automatiquement ; limites pour les premiers membres, par `Contract\Holders` | Implémenté et testé |
+| `ScanCodes` : un badge donné par un seul code à un événement, entre deux dates, une fois par membre | Implémenté et testé |
 | `Gallery`, `Comparisons` : le catalogue public, les membres qui montrent un badge, la comparaison des badges montrés avec un ami | Implémenté et testé |
 | Critères : `Count` (et premières fois), `Total`, `Streak`, `Measure`, `Manual`, `AtLeast` (tous ou certains), périodes et conditions de contexte dans `Scope`, `CriterionReader` | Implémenté et testé |
 | `BadgeProjection` et `Evaluator` : contributions une seule fois par activité, attributions et répétitions, retraits, reconstructions sans nouvelle annonce | Implémenté et testé |

@@ -38,6 +38,32 @@ them. The other reads the awards again. For a badge that is not repeatable, it r
 both callers hold the same award. For a repeatable badge, both awards are wanted: it takes the next number, at most
 `Badges::AWARD_ATTEMPTS` times, 5, and raises `AwardConflict` when other awards took the number at every attempt.
 
+## By a scan code
+
+`ScanCodes` gives a badge to whoever scans its code at an event, once per member:
+
+```php
+$catalog = Catalog::fromArray(['met-2027' => [
+    'criterion' => ['manual' => true],
+    'scan' => ['since' => '2027-02-13 09:00', 'until' => '2027-02-15'],
+]], 'America/Toronto');
+$codes = new ScanCodes($badges, $key, $clock);
+
+$code = $codes->of('met-2027');             // to print, 32 hexadecimal digits
+$scanned = $codes->redeem($member, $code);  // null when the code gives nothing
+```
+
+`since` is included and `until` excluded, in the timezone of the catalog. The key holds at least 32 bytes, from a secret.
+The code is made from it, and nothing is stored: moving the dates keeps the code already printed, and a higher
+`revision` replaces it. A badge with a scan code is not repeatable.
+
+`redeem()` returns null whatever the reason — unknown, early, expired, replaced, archived, draft, last place taken —, so
+that the application cannot tell a visitor which codes exist. `Scanned::$first` is false when the member held the badge
+already. A visitor who creates their account after scanning is given the badge with the moment of the scan as the third
+argument. Limiting the attempts is the application's to do; `tilttek/badges-bundle` does it.
+
+The award counts as made by hand, with the cause `scan`.
+
 ## Observers
 
 An `AwardObserver` passed to the projection is told `awarded()` and `revoked()`, to notify the member or show the badge

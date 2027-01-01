@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab2e7ac43a04172d402c50f102bf5a45f2e4f099de4d6c8f207fa44adce5b64f -->
+<!-- phil-dev source-sha256=270ca85fe056f74934b4b4172bfb643953f062e78cd66b22301173bee5839dfb -->
 # Vie privée
 
 Quand `phil/privacy-bundle` est installé, le bundle enregistre le module `tilttek_badges`, à la fois exportateur et
@@ -24,6 +24,10 @@ consentements :
 | `tilttek_badges_grant` | Supprimée |
 
 L'activité elle-même est effacée par le module propre à `tilttek/activity-bundle`.
+
+Les [codes QR](scan-codes.md) ne gardent rien de plus que l'attribution dans la base de données. Le code d'un visiteur
+attend dans sa session, et le compte des codes qui n'ont rien donné dans le cache, sous une empreinte du membre ou de
+l'adresse, jusqu'à la fin de la fenêtre.
 
 ## Demandes et nominations
 

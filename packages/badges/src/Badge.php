@@ -21,7 +21,8 @@ use Tilttek\Badges\Exception\InvalidBadge;
  *
  * A limit keeps the badge for the first members who earn it — founders, as the site announces it. A price opens it
  * against earned points, by the member's gesture or as soon as they have earned enough. A requestable badge is asked
- * for, a nominable one proposed by a peer; both wait for a person to approve them.
+ * for, a nominable one proposed by a peer; both wait for a person to approve them. A badge with a scan window has a code
+ * handed out in person, accepted between its dates.
  */
 final readonly class Badge
 {
@@ -50,6 +51,7 @@ final readonly class Badge
         public ?PointsPrice $price = null,
         public bool $requestable = false,
         public bool $nominable = false,
+        public ?ScanWindow $scan = null,
     ) {
         if (1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $code)) {
             throw InvalidBadge::because(\sprintf('"%s" is not a badge code: 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter.', $code));
@@ -75,6 +77,11 @@ final readonly class Badge
         // A badge is bought once: the key of its spending names the badge and the member, not an award number.
         if ($price instanceof PointsPrice && $repeatable) {
             throw InvalidBadge::because(\sprintf('The badge "%s" opens against points once: it is not repeatable.', $code));
+        }
+
+        // The same code is scanned again and again: a repeatable badge would be awarded each time.
+        if ($scan instanceof ScanWindow && $repeatable) {
+            throw InvalidBadge::because(\sprintf('The badge "%s" is given once per member by its scan code: it is not repeatable.', $code));
         }
 
         if (null !== $limit && $limit < 1) {

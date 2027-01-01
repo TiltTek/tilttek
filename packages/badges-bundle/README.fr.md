@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61f15b58e171970974fcd249be4998d335b03e3a11d6cc736efcd1d48630d174 -->
+<!-- phil-dev source-sha256=96e349084f9d3b491eb408aae758ddf54f69fd7f7fe50000079fd6b92d090e1c -->
 # tilttek/badges-bundle
 
 **Les badges des membres d'une application Symfony, gagnés par leur activité, montrés à leur choix et délivrés comme
@@ -38,6 +38,7 @@ déclarés par `BadgesServices`, des stockages DBAL et des stockages en mémoire
 | La projection étiquetée pour `tilttek/activity-bundle`, et les événements `BadgeAwarded` et `BadgeRevoked` | Implémenté et testé |
 | Fonctions Twig `tilttek_badges_showcase`, `tilttek_badges_overview`, `tilttek_badges_domain`, gabarits `showcase` et `overview` | Implémenté et testé |
 | Commandes `tilttek:badges:award`, `tilttek:badges:revoke`, `tilttek:badges:list` | Implémenté et testé |
+| Badges remis par code QR : un code par badge, accepté entre deux dates, une fois par membre, compte créé au passage | Implémenté et testé |
 | `BadgeCredentials` : le badge d'un membre délivré comme une attestation Open Badges 3.0 de `phil/open-badges`, à partir de son attribution au numéro le plus élevé, sécurisée selon la configuration de `phil/open-badges-bundle` | Implémenté et testé |
 | Export et effacement d'un membre pour `phil/privacy-bundle` | Implémenté et testé |
 
@@ -48,9 +49,10 @@ déclarés par `BadgesServices`, des stockages DBAL et des stockages en mémoire
 | [Installation](doc/fr/installation.md) | Les prérequis, l'activation du bundle, la migration. |
 | [Configuration](doc/fr/configuration.md) | Chaque clé de `tilttek_badges`, avec sa valeur par défaut, et les critères des badges. |
 | [Les badges dans la base de données](doc/fr/database.md) | Les quatre tables, l'insertion idempotente selon la plateforme, les dates. |
-| [Attribuer à partir de l'activité](doc/fr/awarding.md) | La projection avec `tilttek/activity-bundle`, les événements, les reconstructions, les mesures. |
+| [Attribuer à partir de l'activité](doc/fr/awarding.md) | La projection avec `tilttek/activity-bundle`, les événements, les attributions à la main, les reconstructions, les mesures. |
+| [Des badges remis par code QR](doc/fr/scan-codes.md) | Un code par badge à un événement, ses dates, les visiteurs sans compte, les essais limités. |
 | [Afficher les badges](doc/fr/showing.md) | `Badges` dans un contrôleur, les fonctions et les gabarits Twig, la vitrine, le titre, les consentements. |
-| [Commandes](doc/fr/commands.md) | `tilttek:badges:award`, `tilttek:badges:revoke` et `tilttek:badges:list`. |
+| [Commandes](doc/fr/commands.md) | `tilttek:badges:award`, `tilttek:badges:revoke`, `tilttek:badges:list` et `tilttek:badges:scan-url`. |
 | [Open Badges](doc/fr/open-badges.md) | Délivrer le badge d'un membre comme une attestation par `phil/open-badges-bundle`. |
 | [Vie privée](doc/fr/privacy.md) | L'export et l'effacement des badges d'un membre. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services, les alias, les étiquettes et les événements qu'utilise l'application. |

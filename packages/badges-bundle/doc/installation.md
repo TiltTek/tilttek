@@ -11,7 +11,8 @@
 
 Optional: the ORM (the tables join the generated schema), the Console (the commands), TwigBundle (the functions and
 templates), `phil/open-badges-bundle` (the credentials), the Translation component (translated credentials), the Uid
-component (the credentials' identifiers) and `phil/privacy-bundle` (export and erasure).
+component (the credentials' identifiers), `phil/privacy-bundle` (export and erasure), and what the
+[badges handed out by a QR code](scan-codes.md) need.
 
 ## Enabling the bundle
 

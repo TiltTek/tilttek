@@ -31,7 +31,24 @@ final readonly class CongratulateMember
 }
 ```
 
-An award made by hand dispatches nothing: the application that makes it knows.
+`BadgeAwarded` is also dispatched for a badge received [by its QR code](scan-codes.md).
+
+## By hand
+
+The team awards any badge with `Badges::award()`, or with [the command](commands.md): whatever its criterion, and
+whatever the dates of its code. The reason is kept as the cause of the award, which the member's export shows. Who may do
+it is the application's to check:
+
+```php
+#[IsGranted('ROLE_ADMIN')]
+public function award(ResourceReference $member, string $badge, string $reason): void
+{
+    $this->badges->award($member, $badge, $reason); // after the form and its CSRF token are checked
+}
+```
+
+A badge that is not repeatable and is already held is not awarded again. `Badges::revoke()` withdraws an award made by
+hand. An award made by hand dispatches nothing: the application that makes it knows.
 
 ## Rebuilds
 
