@@ -22,7 +22,8 @@ interface ClaimStore
     public function decide(Claim $claim): bool;
 
     /**
-     * The pending claims, oldest first, of one badge or of all, after the claim of this id.
+     * The pending claims, oldest first, of one badge or of all, after the claim of this id; from the oldest again
+     * when that claim no longer exists.
      *
      * @return list<Claim>
      */
@@ -46,7 +47,15 @@ interface ClaimStore
     public function openFor(string $badge): int;
 
     /**
-     * Forgets the claims the member made or received; returns how many.
+     * Every claim where the member is the candidate, the nominator or the reviewer, in the order they came.
+     *
+     * @return list<Claim>
+     */
+    public function ofMember(ResourceReference $member): array;
+
+    /**
+     * Forgets the claims the member made or received, and returns how many; the claims they reviewed stay, with
+     * `Erasure::ERASED` as the reviewer.
      */
     public function eraseMember(ResourceReference $member): int;
 }

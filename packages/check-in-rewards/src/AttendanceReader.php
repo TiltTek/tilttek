@@ -15,13 +15,16 @@ use Tilttek\CheckInRewards\Exception\AccessDenied;
  */
 final readonly class AttendanceReader
 {
+    private const int PAGE = 500;
+
     public function __construct(
         private Journal $journal,
     ) {
     }
 
     /**
-     * The member's attendance — of the event when one is given —, read by the member themselves.
+     * The member's attendance — of the event when one is given —, read by the member themselves. The weeks are
+     * always those of every event, even when one is given: a week spans events.
      *
      * @throws AccessDenied when the viewer is not the member
      */
@@ -36,9 +39,36 @@ final readonly class AttendanceReader
 
         return new AttendanceSummary(
             $this->journal->totals($ofEvent->verbs(AttendanceVerbs::SESSION))->count,
-            $this->journal->totals($ofEvent->verbs(AttendanceVerbs::DAY))->count,
-            $this->journal->totals($ofEvent->verbs(AttendanceVerbs::PLACE))->count,
+            $event instanceof ResourceReference ? $this->journal->totals($ofEvent->verbs(AttendanceVerbs::DAY))->count : $this->different($filter->verbs(AttendanceVerbs::DAY), 'day'),
+            $event instanceof ResourceReference ? $this->journal->totals($ofEvent->verbs(AttendanceVerbs::PLACE))->count : $this->different($filter->verbs(AttendanceVerbs::PLACE), 'place'),
             $this->journal->totals($filter->verbs(AttendanceVerbs::WEEK))->count,
         );
+    }
+
+    /**
+     * How many different values the activities hold: a first time is recorded for each event, and a day or a place may
+     * be seen at several.
+     */
+    private function different(Filter $filter, string $name): int
+    {
+        $values = [];
+        $after = 0;
+
+        do {
+            $entries = $this->journal->read($after, self::PAGE, $filter);
+
+            foreach ($entries as $entry) {
+                $after = $entry->position;
+                $key = $entry->activity->key->value;
+
+                if ($entry->isCancellation()) {
+                    unset($values[$key]);
+                } else {
+                    $values[$key] = $entry->activity->context->get($name);
+                }
+            }
+        } while (self::PAGE === \count($entries));
+
+        return \count(array_unique($values));
     }
 }

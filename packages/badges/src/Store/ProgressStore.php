@@ -28,12 +28,24 @@ interface ProgressStore
 
     public function count(string $badge, string $path, ResourceReference $member): int;
 
+    /**
+     * How many different marks the member's contributions bear, those without a mark left out.
+     */
+    public function distinct(string $badge, string $path, ResourceReference $member): int;
+
     public function quantity(string $badge, string $path, ResourceReference $member): int;
 
     /**
      * @return list<DateTimeImmutable>
      */
     public function moments(string $badge, string $path, ResourceReference $member): array;
+
+    /**
+     * Every contribution of the member, to whichever badge, by moment, then badge, path and activity.
+     *
+     * @return list<Contribution>
+     */
+    public function ofMember(ResourceReference $member): array;
 
     /**
      * Forgets the contributions of the activities from `since` on — all of them when `since` is null —, before a

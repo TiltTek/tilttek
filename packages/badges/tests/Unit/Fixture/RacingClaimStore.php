@@ -62,6 +62,12 @@ final readonly class RacingClaimStore implements ClaimStore
     }
 
     #[Override]
+    public function ofMember(ResourceReference $member): array
+    {
+        return $this->store->ofMember($member);
+    }
+
+    #[Override]
     public function eraseMember(ResourceReference $member): int
     {
         return $this->store->eraseMember($member);

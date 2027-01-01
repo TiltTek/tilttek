@@ -6,6 +6,39 @@ All notable changes to `tilttek/badges-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds a column to
+`tilttek_badges_contribution` and keeps every row: see [Upgrading from 0.4](doc/database.md#upgrading-from-04). Register
+the service that a badge with `limit`, `price`, `requestable` or `nominable` needs, or remove the setting, before
+deploying: the container no longer compiles without it. See [Configuration](doc/configuration.md#badges).
+
+### Security
+
+- A member's requests and nominations leave with their account: when the application registers a
+  `Tilttek\Badges\Contract\ClaimStore`, the export lists them, without naming anyone else, and the erasure deletes
+  them and takes the member's name out of the decisions they made.
+- The export of a member lists the contributions of their activity to the badges, those they have not earned yet
+  included, with the code of a hidden badge: the erasure deleted them and the export did not show them.
+
+### Added
+
+- The `distinct` criterion of `tilttek/badges` 0.5, whose marks the column `mark` keeps.
+
+### Changed
+
+- Requires `tilttek/badges` 0.5, the minor version its main branch opens, and no earlier one.
+
+### Fixed
+
+- The settings `limit`, `price`, `requestable` and `nominable` of a badge are refused when the container is compiled if
+  the service they need is missing: they were accepted and did nothing, and a badge with a `limit` went to no one.
+  `Team` and `Holders` now reach the badges when the application registers them.
+- In the overview, each progress bar bears the name of its badge for a screen reader, and a badge earned says so in
+  words, in English and in French, no longer by a class or "×2" alone.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

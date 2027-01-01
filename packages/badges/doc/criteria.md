@@ -29,6 +29,7 @@ combination reads the progress of its children.
 |---|---|---|
 | `Count` | Have commented on 10 news items | The activities accepted |
 | `Count` of 1 — *first* | Have published a first sheet | 0 or 1 of 1 |
+| `Distinct` | Have visited 5 places | The different values of the entries named by `by`, among the activities accepted |
 | `Total` | Have read 1,000 pages | The quantities of the activities, summed |
 | `Streak` | Have come 7 days running | The longest run of days with at least one activity, in the catalog's timezone |
 | `Measure` | Have 1,000 points | The value the application measures, read when one of the scope's activities happens |
@@ -38,6 +39,12 @@ combination reads the progress of its children.
 A *period* — *have taken part during the event's month* — is a leaf whose `Scope` has a `since`, included, and an
 `until`, excluded. A leaf's `Scope` also names its verbs by pattern (`game.played`, `game.*`) and the facts the
 activity's context must hold (`system: dnd5e`).
+
+`Distinct` counts values rather than activities: `by: [place]` counts the places, however many times each was visited.
+An entry is the name of a context value, `@object` for the activity's object, or `week:day` for the ISO week of the
+date the context value `day` holds; several entries count their combinations. An activity without one of them is not
+counted, unless the entry may be missing, `?event`. Each contribution keeps the moment of its activity: within a period,
+the order the activities are recorded in does not matter.
 
 `Measure` is how a badge reads a value another package keeps, such as a balance of points, without depending on it:
 the application implements `Measures` and passes it to the `Evaluator`. The value read is the current one, not the one

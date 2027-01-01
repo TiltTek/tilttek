@@ -34,5 +34,6 @@ A badge earned is private until the member shows it.
 ```
 
 The templates translate names and descriptions in the configured domain, give images an empty alternative text beside
-the name, and show the progress as a `<progress>` element with its text, *7 / 10*. They carry classes and no style:
-the application writes its own CSS, or its own templates.
+the name, and show the progress as a `<progress>` element named after its badge, with its text, *7 / 10*. A badge earned
+says so in words. The templates' own words are in the domain `tilttek_badges`, in English and in French. They carry
+classes and no style: the application writes its own CSS, or its own templates.

@@ -6,6 +6,18 @@ All notable changes to `tilttek/celebrations` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- A parameter whose accents are written in two characters is composed (NFC) before it is counted and kept: it was
+  refused before its 100 characters. Requires `symfony/polyfill-intl-normalizer`.
+- The guide says to ask `next()` again until it returns none: `remaining` counts the other groups, and stopping at zero
+  left the entries a large group had not shown.
+- The guide says that an achievement is kept once, and stays withdrawn, only while its entry is in the inbox.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

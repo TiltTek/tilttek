@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82e7292c008ed0262c83eee944a0e22d07929baa0a7fec1eb8cf37fbbca4c0e9 -->
+<!-- phil-dev source-sha256=e8351c42b73d9000d23d039b7fbea9403e1796c8b53ebad28618b602d64d8d6a -->
 <!-- phil-dev source-sha256=0 -->
 # La boîte
 
@@ -17,7 +17,7 @@ Un `Achievement` désigne ce qu'un membre a obtenu sans dépendre du paquet qui 
 | `subject` | L'identifiant de ce qui a été obtenu dans cette source : `badge.first-roll`, `track.reader` | De 1 à 191 caractères ASCII visibles, sans espace |
 | `occurrence` | Ce qui le rend unique pour cette source et ce membre : `badge.first-roll#1`, une deuxième attribution `#2` | De 1 à 191 caractères ASCII visibles, sans espace |
 | `earnedAt` | Le moment où il a été obtenu, qui ordonne la boîte | — |
-| `parameters` | Ce dont son message a besoin — `['level' => 5]` —, triés par nom | Au plus 10, chacun nommé par une clé, un entier ou de 1 à 100 caractères UTF-8 |
+| `parameters` | Ce dont son message a besoin — `['level' => 5]` —, triés par nom | Au plus 10, chacun nommé par une clé, un entier ou de 1 à 100 caractères UTF-8, une fois composés (NFC) |
 | `showUntil` | Le moment après lequel il ne vaut plus la peine d'être montré, ou aucun | Après `earnedAt` |
 
 Une clé est faite de 1 à 96 lettres minuscules, chiffres, `_`, `-`, ou points simples entre eux ; le sujet et
@@ -31,6 +31,9 @@ texte hors de la boîte.
 nouveau — les mêmes membre, source et occurrence — est gardée une seule fois : `receive()` renvoie l'entrée gardée, dans
 l'état où elle se trouve maintenant, et ne signale rien. Les paquets de récompenses informent leurs observateurs au
 moins une fois : un avis peut donc venir deux fois, et la boîte rend cela sans conséquence.
+
+Cela vaut tant que l'entrée est dans la boîte. Une fois sortie, au-delà de `Limits::$entriesPerMember`, le même avis est
+reçu comme nouveau : vérifiez auprès de la source avant de rejouer de vieux avis, ou relevez la limite, 10 000 au plus.
 
 Une réussite dont le `showUntil` est déjà passé quand elle arrive est gardée comme caduque, pour l'historique, et n'est
 jamais montrée.
@@ -63,7 +66,8 @@ inconnue — est ignorée : une page envoyée deux fois est donc sans conséquen
 `withdraw($member, $source, $occurrence)` règle une entrée dont la récompense a été reprise — un badge révoqué, un
 niveau perdu après une activité annulée — : en attente, elle n'est jamais montrée ; vue, l'historique la montre comme
 retirée. Elle renvoie false, sans rien faire, pour une entrée que la boîte ne détient pas ou détient déjà comme
-retirée. Une réussite reçue de nouveau après son retrait reste retirée : une récompense donnée de nouveau vient avec une
+retirée. Une réussite reçue de nouveau après son retrait reste retirée, tant que son entrée
+[est dans la boîte](#recevoir-une-seule-fois) : une récompense donnée de nouveau vient avec une
 nouvelle occurrence — `#2` —, comme les paquets de récompenses numérotent leurs attributions.
 
 ## Caduques

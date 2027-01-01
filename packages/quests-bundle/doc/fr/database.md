@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=992969360730f424341b1728fe398f683e202d98fb1faa7e6ea3e900820d031d -->
+<!-- phil-dev source-sha256=c37f03669dff09b1abfa088f275d1b14d545443ea420d06c5170e247621bd218 -->
 # Base de données
 
 Le bundle ajoute six tables au schéma de sa connexion :
@@ -37,6 +37,14 @@ Une définition est lue avant d'être enregistrée, et les chaînes de tout le c
 suit une autre inexistante est refusée, tout comme un retrait qui laisserait une quête ne suivre rien. Chaque
 interrogation relit la table : une quête enregistrée est donc visible aussitôt. Retirer une quête laisse ses
 accomplissements dans le journal. Après avoir modifié une quête déjà en cours, reconstruisez la projection.
+
+## Mise à niveau depuis la 0.5
+
+`tilttek_quests_contribution` gagne la colonne `mark`, 64 caractères ou null, que lit une étape qui compte des valeurs
+différentes. `doctrine:migrations:diff` écrit la migration, et aucune ligne n'est perdue ; sans l'ORM, la boucle
+[plus bas](#mise-à-niveau-depuis-la-04) l'ajoute. Exécutez-la avant que le nouveau code ne serve une requête. Les
+contributions déjà gardées n'ont pas de marque : quand une étape prend `distinct`, reconstruisez la projection des
+quêtes avec `tilttek:activity:rebuild`.
 
 ## Mise à niveau depuis la 0.4
 

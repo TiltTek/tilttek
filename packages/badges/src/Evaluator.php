@@ -53,6 +53,12 @@ final readonly class Evaluator
             }
 
             #[Override]
+            public function distinct(string $path): int
+            {
+                return $this->store->distinct($this->badge, $path, $this->member);
+            }
+
+            #[Override]
             public function quantity(string $path): int
             {
                 return $this->store->quantity($this->badge, $path, $this->member);

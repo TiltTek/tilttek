@@ -67,6 +67,7 @@ final class BadgesTables
                 ->addColumn(self::string('member', self::REFERENCE_LENGTH, $collation))
                 ->addColumn(Column::editor()->setUnquotedName('quantity')->setTypeName(Types::INTEGER)->create())
                 ->addColumn(Column::editor()->setUnquotedName('occurred_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create())
+                ->addColumn(Column::editor()->setUnquotedName('mark')->setTypeName(Types::STRING)->setLength(64)->setCollation($collation)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('badge', 'path', 'activity')->create())
                 ->addIndex(Index::editor()->setUnquotedName(self::CONTRIBUTIONS.'_member')->setUnquotedColumnNames('member', 'badge', 'path')->create())
                 ->addIndex(Index::editor()->setUnquotedName(self::CONTRIBUTIONS.'_activity')->setUnquotedColumnNames('activity')->create())

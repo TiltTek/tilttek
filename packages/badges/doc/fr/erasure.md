@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=131c182a9be9db56e4848404dfd803b7da05f1ae005266061b3269c27436de83 -->
+<!-- phil-dev source-sha256=e0480ec645c5922f22735e4a753724617f79395de875a1b125fc427b395b6ad6 -->
 # Effacement
 
 `Badges::erase($member)` supprime tout ce que la bibliothèque garde sur le membre et renvoie une `Erasure` :
@@ -11,6 +11,10 @@
 | `profile` | Si un profil — les badges montrés, la vitrine, le titre — a été supprimé |
 
 Les demandes et les nominations que le membre a faites ou reçues s'effacent par `Claims::erase()`, appelée avec elle.
+Une demande que le membre a examinée reste à son candidat : le relecteur devient `erased:member`, et la réponse est
+gardée.
+
+`Badges::contributions($member)` lit ce que l'effacement supprime de sa progression, pour un export.
 
 L'activité du membre elle-même appartient à `tilttek/activity`, qui l'efface par son journal. Une attestation que
 l'application a délivrée pour un badge appartient au membre : elle reste vérifiable là où il la garde.

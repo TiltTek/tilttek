@@ -14,6 +14,7 @@ final readonly class Celebration
         public Group $group,
         public Motion $motion,
         public bool $sound,
+        /** How many other groups wait; the entries this one did not show are not counted. */
         public int $remaining,
     ) {
     }

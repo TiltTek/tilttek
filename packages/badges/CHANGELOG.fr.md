@@ -7,6 +7,36 @@ Tous les changements notables de `tilttek/badges` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+### Sécurité
+
+- Effacer un membre retire aussi son nom des décisions prises sur les demandes des autres : `ClaimStore::eraseMember()`
+  écrit `erased:member` comme relecteur. Le magasin d'une application fait de même ; relancez-le pour les membres déjà
+  effacés.
+- `Gallery::alsoHeldBy()` ne nomme plus les membres qui montrent un badge caché, inconnu ici comme un brouillon, ni
+  personne quand le site a fermé le catalogue.
+
+### Ajouté
+
+- Un critère `distinct` compte les valeurs différentes d'une entrée de contexte parmi les activités qu'il accepte :
+  lieux, jours, semaines. `Criterion\Distinct` et `Criterion\Marker`.
+
+### Modifié
+
+- **Rupture :** `ClaimStore` gagne `ofMember()`, pour un export.
+- **Rupture :** `ProgressStore` gagne `ofMember()` ; `Badges::contributions()` et `Contribution::toArray()` sont
+  nouvelles.
+- **Rupture :** `Contribution` porte une `mark`, et le magasin la garde ; `ProgressStore` et `Criterion\Reading` gagnent
+  `distinct()`.
+
+### Corrigé
+
+- `Claims::pending()` repart de la demande la plus ancienne quand celle qui sert de repère a été effacée : la file ne
+  paraît plus finie.
+
 ## 0.4.2-alpha - 2026-12-29
 
 ### Modifié

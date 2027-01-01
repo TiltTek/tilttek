@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2df5daa9350b7c56ea7920f6969c05177fc7c110a93440e45e86b5d2087fdc01 -->
+<!-- phil-dev source-sha256=fd5184d23875f5fad7dd3591dae6a90391186010fe19382d69c73105a3c23066 -->
 # Badges et critères
 
 ## Un badge
@@ -31,6 +31,7 @@ Un critère est un arbre. Ses feuilles lisent l'activité — chaque activité q
 |---|---|---|
 | `Count` | Avoir commenté 10 nouvelles | Les activités acceptées |
 | `Count` de 1 — *première fois* | Avoir publié une première fiche | 0 ou 1 sur 1 |
+| `Distinct` | Avoir visité 5 lieux | Les valeurs différentes des entrées que nomme `by`, parmi les activités acceptées |
 | `Total` | Avoir lu 1 000 pages | Les quantités des activités, additionnées |
 | `Streak` | Être venu 7 jours de suite | La plus longue suite de jours comptant au moins une activité, dans le fuseau horaire du catalogue |
 | `Measure` | Avoir 1 000 points | La valeur que mesure l'application, lue quand survient l'une des activités de la portée |
@@ -40,6 +41,12 @@ Un critère est un arbre. Ses feuilles lisent l'activité — chaque activité q
 Une *période* — *avoir participé pendant le mois de l'événement* — est une feuille dont la `Scope` a un `since`, inclus,
 et un `until`, exclu. La `Scope` d'une feuille nomme aussi ses verbes par motif (`game.played`, `game.*`) et les faits
 que doit contenir le contexte de l'activité (`system: dnd5e`).
+
+`Distinct` compte des valeurs plutôt que des activités : `by: [place]` compte les lieux, peu importe combien de fois
+chacun a été visité. Une entrée est le nom d'une valeur du contexte, `@object` pour l'objet de l'activité, ou `week:day`
+pour la semaine ISO de la date que contient la valeur `day` du contexte ; plusieurs entrées comptent leurs combinaisons.
+Une activité sans l'une d'elles n'est pas comptée, sauf si l'entrée peut manquer, `?event`. Chaque contribution garde le
+moment de son activité : dans une période, l'ordre où les activités sont enregistrées ne joue pas.
 
 `Measure` permet à un badge de lire une valeur que tient un autre paquet, comme un solde de points, sans en dépendre :
 l'application implémente `Measures` et le passe à l'`Evaluator`. La valeur lue est la valeur actuelle, pas celle du

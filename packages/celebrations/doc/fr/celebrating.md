@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89e6669f570094c9c4a1f670bd0e74e18cc6b4856049cc742cb23ff9edf2516c -->
+<!-- phil-dev source-sha256=ec51af8068d46adfda96ad0f5489d67d2f3b94ad0cb39f4a795e02da5687cbda -->
 <!-- phil-dev source-sha256=0 -->
 # Célébrer
 
@@ -12,11 +12,11 @@ rien n'attend ou que le membre a désactivé les célébrations :
 | `group` | Le premier `Group` en attente : sa source, son genre, ses premières entrées et son compte |
 | `motion` | Le `Motion` que joue la fenêtre : `Full`, `Reduced` ou `None` |
 | `sound` | Si elle joue un son |
-| `remaining` | Combien de groupes attendent après celui-ci |
+| `remaining` | Combien d'autres groupes attendent après celui-ci |
 
-Une fois la fenêtre montrée, la page marque le groupe comme vu — `markSeen($member, $celebration->group->sequences())`,
-ou `markGroupSeen()` pour inclure les entrées qu'elle n'a pas montrées — et redemande `next()` tant que `remaining` est
-supérieur à zéro.
+Une fois la fenêtre montrée, la page marque ce qu'elle a montré — `markSeen($member, $celebration->group->sequences())`,
+ou `markGroupSeen()` pour tout le groupe — et redemande `next()` jusqu'à ce qu'il ne renvoie rien. `remaining` compte
+les autres groupes, pas les entrées que celui-ci n'a pas montrées.
 
 ## Préférences
 

@@ -49,6 +49,14 @@ final class InMemoryProgressStore implements ProgressStore
     }
 
     #[Override]
+    public function distinct(string $badge, string $path, ResourceReference $member): int
+    {
+        $marks = array_map(static fn (Contribution $contribution): ?string => $contribution->mark, $this->of($badge, $path, $member));
+
+        return \count(array_unique(array_filter($marks, static fn (?string $mark): bool => null !== $mark)));
+    }
+
+    #[Override]
     public function quantity(string $badge, string $path, ResourceReference $member): int
     {
         return array_sum(array_map(static fn (Contribution $contribution): int => $contribution->quantity, $this->of($badge, $path, $member)));
@@ -58,6 +66,15 @@ final class InMemoryProgressStore implements ProgressStore
     public function moments(string $badge, string $path, ResourceReference $member): array
     {
         return array_map(static fn (Contribution $contribution): DateTimeImmutable => $contribution->occurredAt, $this->of($badge, $path, $member));
+    }
+
+    #[Override]
+    public function ofMember(ResourceReference $member): array
+    {
+        $contributions = array_filter($this->contributions, static fn (Contribution $contribution): bool => $contribution->member->equals($member));
+        usort($contributions, static fn (Contribution $a, Contribution $b): int => [$a->occurredAt, $a->badge, $a->path, $a->activity] <=> [$b->occurredAt, $b->badge, $b->path, $b->activity]);
+
+        return $contributions;
     }
 
     #[Override]

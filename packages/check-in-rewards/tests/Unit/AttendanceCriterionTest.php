@@ -9,12 +9,13 @@ use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tilttek\Activity\Entry;
 use Tilttek\CheckInRewards\AttendanceCriterion;
 use Tilttek\CheckInRewards\Exception\InvalidCriterion;
 use Tilttek\CheckInRewards\Tests\Unit\Fixture\Door;
+use Tilttek\Quests\Contribution;
+use Tilttek\Quests\Progress\ProgressCalculator;
+use Tilttek\Quests\Progress\StepProgress;
 use Tilttek\Quests\QuestReader;
-use Tilttek\Quests\Step;
 
 #[CoversClass(AttendanceCriterion::class)]
 #[CoversClass(InvalidCriterion::class)]
@@ -24,14 +25,14 @@ final class AttendanceCriterionTest extends TestCase
     {
         $event = ResourceReference::of('event', 'con');
 
-        self::assertSame(['count' => ['verbs' => ['attendance.session'], 'context' => ['event' => 'event:con'], 'times' => 5]], AttendanceCriterion::sessions(5, $event)->toBadgeCriterion());
-        self::assertSame(['count' => ['verbs' => ['attendance.session'], 'context' => [], 'times' => 10]], AttendanceCriterion::sessions(10)->toBadgeCriterion());
-        self::assertSame(['code' => 'every-day', 'verbs' => ['attendance.day'], 'context' => ['event' => 'event:con'], 'count' => 3], AttendanceCriterion::everyDay($event, 3)->toQuestStep('every-day'));
-        self::assertSame(['code' => 'explorer', 'verbs' => ['attendance.place'], 'context' => [], 'count' => 4], AttendanceCriterion::distinctPlaces(4)->toQuestStep('explorer'));
-        self::assertSame(['code' => 'explorer', 'verbs' => ['attendance.place'], 'context' => ['event' => 'event:con'], 'count' => 4], AttendanceCriterion::distinctPlaces(4, $event)->toQuestStep('explorer'));
-        self::assertSame(['count' => ['verbs' => ['attendance.place'], 'context' => ['event' => 'event:con', 'place' => 'table-12'], 'times' => 1]], AttendanceCriterion::place('table-12', $event)->toBadgeCriterion());
-        self::assertSame(['count' => ['verbs' => ['attendance.place'], 'context' => ['place' => 'table-12'], 'times' => 1]], AttendanceCriterion::place('table-12')->toBadgeCriterion());
-        self::assertSame(['count' => ['verbs' => ['attendance.week'], 'context' => [], 'times' => 8]], AttendanceCriterion::weeks(8)->toBadgeCriterion());
+        self::assertSame(['distinct' => ['verbs' => ['attendance.recorded'], 'context' => ['event' => 'event:con'], 'by' => ['?event', '@object'], 'times' => 5]], AttendanceCriterion::sessions(5, $event)->toBadgeCriterion());
+        self::assertSame(['distinct' => ['verbs' => ['attendance.recorded'], 'context' => [], 'by' => ['?event', '@object'], 'times' => 10]], AttendanceCriterion::sessions(10)->toBadgeCriterion());
+        self::assertSame(['code' => 'every-day', 'verbs' => ['attendance.recorded'], 'context' => ['event' => 'event:con'], 'count' => 3, 'distinct' => ['day']], AttendanceCriterion::everyDay($event, 3)->toQuestStep('every-day'));
+        self::assertSame(['code' => 'explorer', 'verbs' => ['attendance.recorded'], 'context' => [], 'count' => 4, 'distinct' => ['place']], AttendanceCriterion::distinctPlaces(4)->toQuestStep('explorer'));
+        self::assertSame(['code' => 'explorer', 'verbs' => ['attendance.recorded'], 'context' => ['event' => 'event:con'], 'count' => 4, 'distinct' => ['place']], AttendanceCriterion::distinctPlaces(4, $event)->toQuestStep('explorer'));
+        self::assertSame(['count' => ['verbs' => ['attendance.recorded'], 'context' => ['event' => 'event:con', 'place' => 'table-12'], 'times' => 1]], AttendanceCriterion::place('table-12', $event)->toBadgeCriterion());
+        self::assertSame(['code' => 'table', 'verbs' => ['attendance.recorded'], 'context' => ['place' => 'table-12'], 'count' => 1], AttendanceCriterion::place('table-12')->toQuestStep('table'));
+        self::assertSame(['distinct' => ['verbs' => ['attendance.recorded'], 'context' => [], 'by' => ['week:day'], 'times' => 8]], AttendanceCriterion::weeks(8)->toBadgeCriterion());
     }
 
     public function testTheStepsOfAQuestCountTheAttendanceTheRecorderRecorded(): void
@@ -55,11 +56,16 @@ final class AttendanceCriterionTest extends TestCase
             AttendanceCriterion::sessions(5)->toQuestStep('anywhere'),
         ]]);
 
-        $entries = $door->journal->read(0, 100);
-        $counts = array_map(
-            static fn (Step $step): int => \count(array_filter($entries, static fn (Entry $entry): bool => $step->accepts($entry->activity))),
-            $quest->steps,
-        );
+        $member = ResourceReference::of('member', '44');
+        $contributions = [];
+
+        foreach ($door->journal->read(0, 100) as $entry) {
+            foreach ($quest->stepsAccepting($entry->activity) as $step) {
+                $contributions[] = new Contribution('attendance', $step->code, $member, $entry->activity->key->value, 1, $entry->activity->occurredAt, $step->by?->mark($entry->activity));
+            }
+        }
+
+        $counts = array_map(static fn (StepProgress $step): int => $step->value, ProgressCalculator::calculate($quest, $contributions)->steps);
 
         self::assertSame([3, 2, 2, 1, 2, 5], $counts);
     }

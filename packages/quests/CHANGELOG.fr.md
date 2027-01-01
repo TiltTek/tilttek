@@ -7,6 +7,19 @@ Tous les changements notables de `tilttek/quests` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Ajouté
+
+- Une étape `distinct` compte les valeurs différentes d'une entrée de contexte parmi les activités qu'elle accepte :
+  lieux, jours, semaines. `StepMeasure::Distinct` et `Marker`.
+
+### Modifié
+
+- **Rupture :** `Contribution` porte une `mark`, et le magasin la garde.
+
 ## 0.5.1-alpha - 2026-12-18
 
 ### Sécurité

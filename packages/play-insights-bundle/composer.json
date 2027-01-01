@@ -26,9 +26,9 @@
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
-        "tilttek/badges": "^0.4@dev",
+        "tilttek/badges": "^0.5@dev",
         "tilttek/progression": "^0.6@dev",
-        "tilttek/quests": "^0.5.1@dev"
+        "tilttek/quests": "^0.6@dev"
     },
     "require-dev": {
         "doctrine/orm": "^3.8",

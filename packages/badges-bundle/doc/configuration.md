@@ -19,12 +19,13 @@ tilttek_badges:
 
 ## Badges
 
-Each badge, by code, takes `name`, `description`, `image`, `repeatable`, `hidden`, `revocable`, `tier` (`series`,
-`rank`) and its `criterion`, one of:
+Each badge, by code, takes `name`, `description`, `image`, `repeatable`, `hidden`, `revocable`, `archived`,
+`draft`, `set`, `tier` (`series`, `rank`), the settings of the next table and its `criterion`, one of:
 
 | Criterion | Keys |
 |---|---|
 | `count` | `verbs`, `times`, and `context`, `since`, `until` |
+| `distinct` | `verbs`, `by`, `times`, and `context`, `since`, `until` |
 | `first` | `verbs`, and `context`, `since`, `until` |
 | `total` | `verbs`, `amount`, and `context`, `since`, `until` |
 | `streak` | `verbs`, `days`, and `context`, `since`, `until` |
@@ -51,11 +52,22 @@ tilttek_badges:
 
 The catalog is read when the container is compiled: a mistake fails the build with the library's `InvalidBadge`.
 
+Some settings need a service of the application. Without it, the container does not compile:
+
+| Setting | Service needed |
+|---|---|
+| `limit` | `Tilttek\Badges\Contract\Holders` |
+| `price` | `Tilttek\Badges\Contract\Wallet` |
+| `requestable`, `nominable` | `Tilttek\Badges\Contract\ClaimStore` |
+
+A `draft` badge without a `Tilttek\Badges\Contract\Team` service is earned by no one. `Claims` and `Unlocks` stay the
+application's to build.
+
 ## Badges in the database
 
 The catalog is the service `Tilttek\Badges\Catalog`, built from this configuration. An application that edits its
 badges in the database replaces that service with its own factory returning a `Catalog` — `Catalog::fromArray()` reads
-the same plain values from rows.
+the same plain values from rows. The services its badges need are not checked.
 
 The services keep no state between requests: they are safe in a worker. The stores in memory, for tests, empty
 themselves when the kernel resets, and the projection forgets what its last rebuild kept for the replay.

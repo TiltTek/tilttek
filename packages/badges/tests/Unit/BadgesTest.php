@@ -323,6 +323,11 @@ final class BadgesTest extends TestCase
         $this->badges->show($this->member, 'hand');
         $this->badges->grant($this->member, 'portfolio');
 
+        self::assertSame(
+            [['badge' => 'commenter', 'path' => 'r', 'member' => $this->member->toString(), 'activity' => 'c1', 'quantity' => 1, 'occurred_at' => '2026-11-01T10:00:00+00:00']],
+            array_map(static fn (Contribution $contribution): array => $contribution->toArray(), $this->badges->contributions($this->member)),
+        );
+
         $erasure = $this->badges->erase($this->member);
         self::assertSame([2, 1, 1, true], [$erasure->awards, $erasure->contributions, $erasure->grants, $erasure->profile]);
         self::assertSame([], $this->badges->awards($this->member));

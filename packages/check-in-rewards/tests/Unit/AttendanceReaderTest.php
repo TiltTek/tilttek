@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Tilttek\CheckInRewards\Tests\Unit;
 
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Tilttek\Activity\Activity;
+use Tilttek\Activity\Journal;
+use Tilttek\Activity\Log\InMemoryActivityLog;
 use Tilttek\CheckInRewards\AttendanceReader;
 use Tilttek\CheckInRewards\AttendanceSummary;
 use Tilttek\CheckInRewards\Exception\AccessDenied;
@@ -38,6 +43,35 @@ final class AttendanceReaderTest extends TestCase
 
         $all = $reader->summary($member, $member);
         self::assertSame([4, 3, 3, 2], [$all->sessions, $all->days, $all->places, $all->weeks]);
+    }
+
+    public function testWithoutAnEventADayAndAPlaceSeenAtTwoEventsCountOnce(): void
+    {
+        $door = new Door(now: '2027-03-01 10:00:00 UTC');
+        $door->scan('44', 'con.stage.hall');
+        $door->scan('44', 'fest.stage.hall');
+
+        $member = ResourceReference::of('member', '44');
+        $reader = new AttendanceReader($door->journal);
+
+        $all = $reader->summary($member, $member);
+        self::assertSame([2, 1, 1, 1], [$all->sessions, $all->days, $all->places, $all->weeks]);
+        $con = $reader->summary($member, $member, ResourceReference::of('event', 'con'));
+        self::assertSame([1, 1, 1, 1], [$con->sessions, $con->days, $con->places, $con->weeks]);
+    }
+
+    public function testEveryPageOfTheJournalIsRead(): void
+    {
+        $journal = new Journal(new InMemoryActivityLog(), new MockClock('2027-12-31 10:00:00 UTC'));
+        $member = ResourceReference::of('member', '44');
+
+        for ($place = 0; $place <= 1000; ++$place) {
+            $journal->record(Activity::of('p'.$place, 'member:44', 'attendance.place', new DateTimeImmutable('2027-12-30 10:00:00 UTC'), context: ['place' => 'p'.$place]));
+        }
+
+        $journal->cancel('p7');
+
+        self::assertSame(1000, new AttendanceReader($journal)->summary($member, $member)->places);
     }
 
     public function testAMissedWeekTakesNothingAway(): void

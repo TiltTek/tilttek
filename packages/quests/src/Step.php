@@ -20,8 +20,13 @@ final readonly class Step
         public Scope $scope,
         public int $target = 1,
         public StepMeasure $measure = StepMeasure::Count,
+        public ?Marker $by = null,
     ) {
         Names::check($code, 'step');
+
+        if ((StepMeasure::Distinct === $measure) !== $by instanceof Marker) {
+            throw InvalidQuest::because(\sprintf('A step that counts different values says what tells them apart, and no other does; "%s" is not so.', $code));
+        }
 
         if ($target < 1 || $target > self::MAX_TARGET) {
             throw InvalidQuest::because(\sprintf('A step asks for 1 to %d; "%s" asks for %d.', self::MAX_TARGET, $code, $target));
@@ -30,7 +35,7 @@ final readonly class Step
 
     public function accepts(Activity $activity): bool
     {
-        return $this->scope->accepts($activity);
+        return $this->scope->accepts($activity) && (!$this->by instanceof Marker || null !== $this->by->mark($activity));
     }
 
     /**

@@ -15,7 +15,7 @@ An `Achievement` names what a member earned without depending on the package tha
 | `subject` | The identifier of what was earned in that source: `badge.first-roll`, `track.reader` | 1 to 191 visible ASCII characters, no space |
 | `occurrence` | What makes it unique for that source and member: `badge.first-roll#1`, a second award `#2` | 1 to 191 visible ASCII characters, no space |
 | `earnedAt` | The moment it was earned, which orders the inbox | — |
-| `parameters` | What its message needs — `['level' => 5]` —, sorted by name | At most 10, each named by a key, an integer or 1 to 100 characters of UTF-8 |
+| `parameters` | What its message needs — `['level' => 5]` —, sorted by name | At most 10, each named by a key, an integer or 1 to 100 characters of UTF-8, once composed (NFC) |
 | `showUntil` | The moment after which it is no longer worth showing, or none | After `earnedAt` |
 
 A key is 1 to 96 lowercase letters, digits, `_`, `-`, or single dots between them; the subject and the occurrence take
@@ -28,6 +28,9 @@ through its translations, `celebrations.badges.badge` with the badge's name, and
 the same member, source and occurrence — is kept once: `receive()` returns the entry kept, in the state it stands in
 now, and tells nothing. The rewards packages tell their observers at least once, so a notice may come twice; the
 inbox makes that harmless.
+
+This holds while the entry is in the inbox. Once dropped beyond `Limits::$entriesPerMember`, the same notice is received
+as new: check with the source before replaying old notices, or raise the limit, 10,000 at most.
 
 An achievement whose `showUntil` has already passed when it arrives is kept lapsed, for the history, and never shown.
 
@@ -58,8 +61,8 @@ is passed over, so a page sent twice is harmless.
 `withdraw($member, $source, $occurrence)` settles an entry whose reward was taken back — a badge revoked, a level lost
 after a cancelled activity —: pending, it is never shown; seen, the history shows it withdrawn. It returns false, and
 does nothing, for an entry the inbox does not hold or holds withdrawn already. An achievement received again after its
-withdrawal stays withdrawn: a reward given anew comes with a new occurrence — `#2` —, as the rewards packages number
-their awards.
+withdrawal stays withdrawn, while its entry [is in the inbox](#receiving-once): a reward given anew comes with a new
+occurrence — `#2` —, as the rewards packages number their awards.
 
 ## Lapsed
 

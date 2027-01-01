@@ -52,7 +52,8 @@ final readonly class Gallery
      *
      * @return list<ResourceReference>
      *
-     * @throws UnknownBadge also for a draft
+     * @throws UnknownBadge also for a draft and for a hidden badge
+     * @throws AccessDenied when the site closed the catalog
      */
     public function alsoHeldBy(string $code, int $limit = 20, ?ResourceReference $after = null): array
     {
@@ -60,7 +61,13 @@ final readonly class Gallery
             throw InvalidBadge::because(\sprintf('A page holds 1 to %d members; %d is not a size.', self::MAX_PAGE, $limit));
         }
 
-        if ($this->badges->catalog()->get($code)->draft) {
+        if (!$this->public) {
+            throw AccessDenied::closedCatalog();
+        }
+
+        $badge = $this->badges->catalog()->get($code);
+
+        if ($badge->draft || $badge->hidden) {
             throw UnknownBadge::named($code);
         }
 

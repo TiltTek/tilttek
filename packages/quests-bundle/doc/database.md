@@ -36,6 +36,13 @@ does not exist, or a removal that would leave a quest following nothing, is refu
 again, so a quest saved is seen at once; removing a quest leaves its completions in the journal. After changing a quest
 already under way, rebuild the projection.
 
+## Upgrading from 0.5
+
+`tilttek_quests_contribution` gains the column `mark`, 64 characters or null, which a step that counts different values
+reads. `doctrine:migrations:diff` writes the migration, and no row is lost; without the ORM, the loop
+[below](#upgrading-from-04) adds it. Run it before the new code serves a request. The contributions already kept have no
+mark: when a step takes `distinct`, rebuild the projection of the quests with `tilttek:activity:rebuild`.
+
 ## Upgrading from 0.4
 
 Until 0.5, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB took the default collation of the

@@ -118,6 +118,32 @@ final class GalleryTest extends TestCase
         new Gallery($this->badges, $this->profiles)->alsoHeldBy('trial');
     }
 
+    public function testAHiddenBadgeIsAsUnknownAsADraft(): void
+    {
+        $this->badges->award($this->member('1'), 'secret');
+        $this->badges->show($this->member('1'), 'secret');
+
+        $this->expectExceptionObject(UnknownBadge::named('secret'));
+        new Gallery($this->badges, $this->profiles)->alsoHeldBy('secret');
+    }
+
+    public function testAClosedCatalogNamesNoOne(): void
+    {
+        $this->badges->award($this->member('1'), 'gm');
+        $this->badges->show($this->member('1'), 'gm');
+
+        $this->expectExceptionObject(AccessDenied::closedCatalog());
+        new Gallery($this->badges, $this->profiles, false)->alsoHeldBy('gm');
+    }
+
+    public function testAnArchivedBadgeStillNamesThoseWhoShowIt(): void
+    {
+        $this->awards->add(new Award('old', $this->member('1'), 1, new DateTimeImmutable('2026-11-01 10:00:00 UTC')));
+        $this->badges->show($this->member('1'), 'old');
+
+        self::assertSame(['member:1'], $this->references(new Gallery($this->badges, $this->profiles)->alsoHeldBy('old')));
+    }
+
     /**
      * @return iterable<string, array{int}>
      */

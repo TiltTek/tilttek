@@ -7,6 +7,15 @@ Tous les changements notables de `tilttek/play-insights-bundle` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Exige `tilttek/badges` 0.5 et `tilttek/quests` 0.6, les versions mineures qu'ouvre leur branche principale, et aucune
+  plus ancienne.
+
 ## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,

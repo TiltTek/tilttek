@@ -13,9 +13,9 @@
             <span class="tilttek-badges-overview__name">{{ badge.name|trans({}, domain) }}</span>
             {% if badge.description %}<span class="tilttek-badges-overview__description">{{ badge.description|trans({}, domain) }}</span>{% endif %}
             {% if standing.earned %}
-                <span class="tilttek-badges-overview__count">{{ standing.awards > 1 ? '×' ~ standing.awards }}</span>
+                <span class="tilttek-badges-overview__count">{{ 'earned'|trans({'%count%': standing.awards}, 'tilttek_badges') }}</span>
             {% else %}
-                <progress max="{{ standing.progress.target }}" value="{{ standing.progress.shown }}">{{ standing.progress.shown }} / {{ standing.progress.target }}</progress>
+                <progress aria-label="{{ badge.name|trans({}, domain) }}" max="{{ standing.progress.target }}" value="{{ standing.progress.shown }}">{{ standing.progress.shown }} / {{ standing.progress.target }}</progress>
             {% endif %}
         </li>
     {% endfor %}

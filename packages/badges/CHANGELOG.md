@@ -6,6 +6,35 @@ All notable changes to `tilttek/badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Security
+
+- Erasing a member also takes their name out of the decisions they made on others' claims: `ClaimStore::eraseMember()`
+  writes `erased:member` as the reviewer. An application's own store does the same; run it again for the members
+  already erased.
+- `Gallery::alsoHeldBy()` no longer names the members who show a hidden badge, unknown there like a draft, nor anyone
+  when the site closed the catalog.
+
+### Added
+
+- A `distinct` criterion counts the different values of a context entry among the activities it accepts: places, days,
+  weeks. `Criterion\Distinct` and `Criterion\Marker`.
+
+### Changed
+
+- **Breaking:** `ClaimStore` gains `ofMember()`, for an export.
+- **Breaking:** `ProgressStore` gains `ofMember()`; `Badges::contributions()` and `Contribution::toArray()` are new.
+- **Breaking:** `Contribution` carries a `mark`, and the store keeps it; `ProgressStore` and `Criterion\Reading` gain
+  `distinct()`.
+
+### Fixed
+
+- `Claims::pending()` starts again from the oldest claim when the one it is asked to follow was erased: the queue no
+  longer looks finished.
+
 ## 0.4.2-alpha - 2026-12-29
 
 ### Changed

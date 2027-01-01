@@ -18,7 +18,7 @@ $next = $gallery->alsoHeldBy('ten-games', limit: 20, after: end($members));
 
 The members come from `Contract\Earners`, ordered by reference; a member who shows a badge withdrawn since is left out.
 `Store\InMemoryProfileStore` implements it in memory; a database answers with one query on the badges shown. A draft
-raises `UnknownBadge`.
+or a hidden badge raises `UnknownBadge`, and a closed catalog `AccessDenied`.
 
 ## Comparing with a friend
 

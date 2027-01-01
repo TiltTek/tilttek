@@ -100,7 +100,8 @@ final readonly class Claims
     }
 
     /**
-     * The claims waiting for a decision, oldest first, of one badge or of all, after the claim of this id.
+     * The claims waiting for a decision, oldest first, of one badge or of all, after the claim of this id;
+     * from the oldest again when that claim was erased.
      *
      * @return list<Claim>
      */

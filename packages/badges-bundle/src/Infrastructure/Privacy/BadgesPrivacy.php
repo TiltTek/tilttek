@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\BadgesBundle\Infrastructure\Privacy;
 
+use DateTimeInterface;
 use Override;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
@@ -14,13 +15,18 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 use Phil\Resource\ResourceReference;
 use Tilttek\Badges\Award;
 use Tilttek\Badges\Badges;
+use Tilttek\Badges\Claim;
+use Tilttek\Badges\ClaimKind;
+use Tilttek\Badges\Contract\ClaimStore;
+use Tilttek\Badges\Contribution;
 use Tilttek\BadgesBundle\Infrastructure\Doctrine\BadgesTables;
 
 /**
  * The badges' part of an access or erasure request. The data subject is a member, referenced under the kind the
  * configuration names (`member` by default). The export lists the member's awards, what they show — the badges, the
- * showcase, the title — and the applications they allow to read their badges; the erasure deletes all of it, with the
- * contributions of their activity to the badges' criteria.
+ * showcase, the title —, the applications they allow to read their badges, the contributions of their activity, those
+ * to a hidden badge included, and, when the application registers a `ClaimStore`, their claims; the erasure deletes all
+ * of it, and takes their name out of the decisions they made. The other person of a claim is never named in the export.
  */
 final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -29,6 +35,7 @@ final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalData
     public function __construct(
         private Badges $badges,
         private string $memberKind,
+        private ?ClaimStore $claims = null,
     ) {
     }
 
@@ -39,7 +46,7 @@ final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalData
     }
 
     /**
-     * @return array{}|array{awards: list<array{badge: string, member: string, number: int, awarded_at: string, cause: ?string, manual: bool}>, shown: list<string>, featured: list<string>, title: ?string, clients: list<string>}
+     * @return array<string, mixed>
      */
     #[Override]
     public function export(DataSubject $subject): array
@@ -48,8 +55,10 @@ final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalData
         $awards = $this->badges->awards($member);
         $profile = $this->badges->profile($member);
         $clients = $this->badges->clients($member);
+        $contributions = $this->badges->contributions($member);
+        $claims = $this->claims?->ofMember($member);
 
-        if ([] === $awards && $profile->isEmpty() && [] === $clients) {
+        if ([] === $awards && $profile->isEmpty() && [] === $clients && [] === $contributions && [] === ($claims ?? [])) {
             return [];
         }
 
@@ -59,20 +68,62 @@ final readonly class BadgesPrivacy implements PersonalDataExporter, PersonalData
             'featured' => $profile->featured,
             'title' => $profile->title,
             'clients' => $clients,
+            'contributions' => array_map(static fn (Contribution $contribution): array => $contribution->toArray(), $contributions),
+            ...(null === $claims ? [] : $this->claims($claims, $member)),
         ];
     }
 
     #[Override]
     public function erase(DataSubject $subject): ErasureReport
     {
-        $this->badges->erase($this->member($subject));
+        $member = $this->member($subject);
+        $this->badges->erase($member);
+        $this->claims?->eraseMember($member);
 
         return ErasureReport::of(self::MODULE, [
             BadgesTables::AWARDS => ErasureEffect::Deleted,
             BadgesTables::CONTRIBUTIONS => ErasureEffect::Deleted,
             BadgesTables::PROFILES => ErasureEffect::Deleted,
             BadgesTables::GRANTS => ErasureEffect::Deleted,
+            ...($this->claims instanceof ClaimStore ? ['claims' => ErasureEffect::Deleted, 'claims.reviewer' => ErasureEffect::Redacted] : []),
         ]);
+    }
+
+    /**
+     * @param list<Claim> $claims
+     *
+     * @return array<string, list<array<string, ?string>>>
+     */
+    private function claims(array $claims, ResourceReference $member): array
+    {
+        $export = ['requests' => [], 'nominations_received' => [], 'nominations_made' => [], 'decisions_made' => []];
+
+        foreach ($claims as $claim) {
+            $identity = ['id' => $claim->id, 'badge' => $claim->badge];
+            $submission = [...$identity, 'text' => $claim->text];
+            $state = ['submitted_at' => $claim->submittedAt->format(DateTimeInterface::ATOM), 'status' => $claim->status->value];
+            $decidedAt = $claim->decidedAt?->format(DateTimeInterface::ATOM);
+
+            if ($member->equals($claim->candidate)) {
+                $answer = ['decided_at' => $decidedAt, 'answer' => $claim->answer];
+
+                if (ClaimKind::Request === $claim->kind) {
+                    $export['requests'][] = [...$submission, 'evidence' => $claim->evidence, ...$state, ...$answer];
+                } else {
+                    $export['nominations_received'][] = [...$submission, ...$state, ...$answer];
+                }
+            }
+
+            if (true === $claim->nominator?->equals($member)) {
+                $export['nominations_made'][] = [...$submission, ...$state];
+            }
+
+            if (true === $claim->reviewer?->equals($member)) {
+                $export['decisions_made'][] = [...$identity, 'status' => $claim->status->value, 'decided_at' => $decidedAt];
+            }
+        }
+
+        return $export;
     }
 
     private function member(DataSubject $subject): ResourceReference

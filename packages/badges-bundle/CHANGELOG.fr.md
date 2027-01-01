@@ -7,6 +7,40 @@ Tous les changements notables de `tilttek/badges-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne
+à `tilttek_badges_contribution` et garde chaque ligne : voir [Mise à niveau depuis la
+0.4](doc/fr/database.md#mise-à-niveau-depuis-la-04). Enregistrez le service que demande un badge avec `limit`, `price`,
+`requestable` ou `nominable`, ou retirez le réglage, avant de déployer : sans lui, le conteneur ne se compile plus. Voir
+[Configuration](doc/fr/configuration.md#badges).
+
+### Sécurité
+
+- Les demandes et les nominations d'un membre partent avec son compte : quand l'application enregistre un
+  `Tilttek\Badges\Contract\ClaimStore`, l'export les énumère, sans nommer personne d'autre, et l'effacement les
+  supprime et retire le nom du membre des décisions qu'il a prises.
+- L'export d'un membre énumère les contributions de son activité aux badges, y compris ceux qu'il n'a pas encore
+  obtenus, avec le code d'un badge caché : l'effacement les supprimait et l'export ne les montrait pas.
+
+### Ajouté
+
+- Le critère `distinct` de `tilttek/badges` 0.5, dont la colonne `mark` garde les marques.
+
+### Modifié
+
+- Exige `tilttek/badges` 0.5, la version mineure qu'ouvre sa branche principale, et aucune plus ancienne.
+
+### Corrigé
+
+- Les réglages `limit`, `price`, `requestable` et `nominable` d'un badge sont refusés à la compilation du conteneur quand
+  il manque le service qu'ils demandent : ils étaient acceptés sans effet, et un badge avec `limit` n'allait à personne.
+  `Team` et `Holders` arrivent maintenant aux badges quand l'application les enregistre.
+- Dans la vue d'ensemble, chaque barre de progression porte le nom de son badge pour un lecteur d'écran, et un badge
+  obtenu le dit en mots, en anglais et en français, et non plus seulement par une classe ou « ×2 ».
+
 ## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,

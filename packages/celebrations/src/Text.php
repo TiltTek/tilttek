@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\Celebrations;
 
+use Normalizer;
 use Tilttek\Celebrations\Exception\InvalidCelebration;
 
 /**
@@ -44,16 +45,18 @@ final class Text
     }
 
     /**
-     * A parameter's text: 1 to `$max` characters of UTF-8 without control characters nor surrounding spaces.
+     * A parameter's text, composed (NFC): 1 to `$max` characters of UTF-8 without control characters nor surrounding spaces.
      *
      * @throws InvalidCelebration
      */
     public static function value(string $value, string $what, int $max): string
     {
-        if (1 !== preg_match('/^\P{Cc}{1,'.$max.'}\z/u', $value) || trim($value) !== $value) {
+        $composed = Normalizer::normalize($value, Normalizer::FORM_C);
+
+        if (!\is_string($composed) || 1 !== preg_match('/^\P{Cc}{1,'.$max.'}\z/u', $composed) || trim($composed) !== $composed) {
             throw InvalidCelebration::because(\sprintf('%s is 1 to %d characters of UTF-8 without control characters nor surrounding spaces.', $what, $max));
         }
 
-        return $value;
+        return $composed;
     }
 }
