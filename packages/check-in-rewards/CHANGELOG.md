@@ -6,9 +6,7 @@ All notable changes to `tilttek/check-in-rewards` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 **When upgrading**: rebuild the projections of the badges and the quests whose criteria come from
 `AttendanceCriterion`, with `tilttek:activity:rebuild`, after the migrations of `tilttek/badges-bundle` 0.5 and

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9ed3ae3b89b3c98e0db2c20ecd5234ecbbbb846d89e9b3273d018ab65f890f3 -->
+<!-- phil-dev source-sha256=e63f5de6ccfe91f9d004fd8feaf71c71b70e7132fef5e808c1ddb48583cfc190 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/tournament` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 ### Ajouté
 

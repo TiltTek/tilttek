@@ -6,9 +6,7 @@ All notable changes to `tilttek/looking-for-group-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Security
 

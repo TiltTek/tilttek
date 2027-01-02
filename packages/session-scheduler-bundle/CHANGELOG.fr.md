@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f8d08b9230d9a4508d09234089011425ad6a3056a0372338e9fb78c2408e38f -->
+<!-- phil-dev source-sha256=bc73988a033867d0f6f070404f2233912950b32c311dc96509b2619bb86c67c9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/session-scheduler-bundle` sont consign
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09e96faa05208d0bb6d2b2a363fac087233b297d8ee1887cb7ba4af4bc0d964d -->
+<!-- phil-dev source-sha256=48367632a408c6c0daccbd14097d4e0aa630faac6ec8681be4541bba0bb3fe27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/looking-for-group-bundle` sont consign
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2027-01-01
 
 ### Sécurité
 

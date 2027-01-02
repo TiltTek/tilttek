@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a0b40a43d8f89a8e3975da90b763a84d30c92579e5ec5e4e82519c7fecd190 -->
+<!-- phil-dev source-sha256=c2579cf0f6e93f4511410b4fe52971329f7ac52fe5e3c98d7d71249d4224daeb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/check-in-rewards` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 **À la mise à niveau** : reconstruisez les projections des badges et des quêtes dont les critères viennent
 d'`AttendanceCriterion`, avec `tilttek:activity:rebuild`, après les migrations de `tilttek/badges-bundle` 0.5 et de

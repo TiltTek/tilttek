@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ec5edac3683c2245d085fec3438c7afea7cc48eddc0e7bdf28366996dc5cbdf -->
+<!-- phil-dev source-sha256=00a698b23efd6a125b3d00010ada3b48be1e55d37f127e4ac4f7e8d9deeb0a5c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/fan-awards` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **À la mise à niveau** : un magasin de l'application implémente `AwardStore::replaceCandidate()`, garde
 `Nominee::$withdrawn` avec le titre, et laisse `saveCount()` remplacer le décompte de la même phase.

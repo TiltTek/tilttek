@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6b833be164914d54299bbd50b891e0df3771d7e61192b4b2d173ca39cb5c42f -->
+<!-- phil-dev source-sha256=9f0ad9ff1b76a96962aaeaac1349e53ae0f327bb083e8dd6bfde0a1798a6cef6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/badges-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne
 à `tilttek_badges_contribution` et garde chaque ligne : voir [Mise à niveau depuis la

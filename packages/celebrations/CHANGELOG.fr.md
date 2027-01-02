@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73361994b17041a98e5d60a1d9d125bfb3469c03a0d2022faa0e45d4029b45db -->
+<!-- phil-dev source-sha256=c3e65c9d7982771ae6e686c4e7fb31d745d989a0d73e8056eff842644fa07598 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/celebrations` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2027-01-01
 
 ### Modifié
 

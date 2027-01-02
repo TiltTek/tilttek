@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f34af2c0e3d5d2a2455f56c2cff65e70a73784eec5d2a3ba6299701044624dfb -->
+<!-- phil-dev source-sha256=48bd21d3a0eaf56cb9b608b9527e10eaf08a63b9587e67d0f87a66b86afb9421 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/soundboard-bundle` seront consignés d
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2027-01-01
 
 ### Modifié
 

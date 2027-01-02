@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/table-safety-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.1-alpha.
+## 0.5.1-alpha - 2027-01-01
 
 ### Corrigé
 

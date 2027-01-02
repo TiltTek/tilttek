@@ -6,9 +6,7 @@ All notable changes to `tilttek/fan-awards` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 **When upgrading**: a store of the application implements `AwardStore::replaceCandidate()`, keeps `Nominee::$withdrawn`
 with the title, and lets `saveCount()` replace the count of the same phase.

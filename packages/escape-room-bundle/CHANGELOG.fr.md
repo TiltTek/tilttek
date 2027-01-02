@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bc5c8467abc5371502736e9a05b91c7fbc6b365221105be613b21b6401d60ff -->
+<!-- phil-dev source-sha256=65701898a073aa990bada075539566ca249ac231affc3ca403bb0cbe5e530823 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/escape-room-bundle` sont consignés da
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.0-alpha.
+## 0.7.0-alpha - 2027-01-01
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2e7e21a5acfb5514a94faac80005be6852701ca290d5b3387d41424c531b390 -->
+<!-- phil-dev source-sha256=3530ddcba2bb923a97979c8347bcf784d2fb275391f81b588b92917392fb08ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/activity` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Ajouté
 

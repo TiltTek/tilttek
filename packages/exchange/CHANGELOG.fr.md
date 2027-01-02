@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b24e079f9346b7b6441b24260d005a3efbcaae495d1e6c092abfa4a718d7b8eb -->
+<!-- phil-dev source-sha256=06461d51b59a2489a0bcd17c327af67ba13a194491d7a5ef38290554daab6a39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/exchange` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2027-01-01
 
 ### Modifié
 

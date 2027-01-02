@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c80e1e2bcc0b3b1f822b618cad8f79d9ae53cb3cdc047346d5e0438eb6979f2 -->
+<!-- phil-dev source-sha256=e1d27d2476ed6cf5d6d033456766be139f63d2c6ed1b9b71817743cad1e0c8d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/dice-tower-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **À la mise à niveau** : un gabarit ou un code qui lit les dés d'une entrée trouve les sommes d'un groupe à part. Voir
 [De 0.4 à 0.5](doc/fr/upgrading.md#de-04-à-05).

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a24e114eb0fc6f45af410dd599f5e195c1e5959a7ab5fce3d7b127202ca1b1f -->
+<!-- phil-dev source-sha256=5902a418cdb429c3a9061ce4df1251e128bd6f0295b84a7c2824bd0bfc6684a7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/quests-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2027-01-01
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute une colonne
 à `tilttek_quests_contribution` et garde chaque ligne. Voir [Mise à niveau depuis la

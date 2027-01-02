@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb8222743bc0919c08d0a9d7e0fc6793f87190ac025462d7fa9c0471c366000d -->
+<!-- phil-dev source-sha256=501469660cb1edb634892ba0da5cb5cb8a9743904f7524e72cdd4671926fdd9c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/initiative-cards` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 ### Ajouté
 

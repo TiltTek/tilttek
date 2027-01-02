@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f1eb7e1b3e27dbe4ea298514398dd4ce1c5fd94282ed3a1e06f3565d672a38b -->
+<!-- phil-dev source-sha256=bb056092410eee4cb9905ae62ef9d96c975c9ff40775bbcd34ecb3e252f1fe52 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/game-night` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2027-01-01
 
 ### Ajouté
 

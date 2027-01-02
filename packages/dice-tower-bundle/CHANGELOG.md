@@ -6,9 +6,7 @@ All notable changes to `tilttek/dice-tower-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.5.0-alpha.
+## 0.5.0-alpha - 2027-01-01
 
 **When upgrading**: a template or a code that reads the dice of an entry finds the totals of a group apart. See
 [From 0.4 to 0.5](doc/upgrading.md#from-04-to-05).

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=491c79051ab71f0b97f132df70d92a06c81784f10b097b95a81ac889fb5085d5 -->
+<!-- phil-dev source-sha256=b2da118e7603422a9c19530dc11302ef67c7bc04642f4b604d74ef07286b515c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/rpg-calendar-events` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2027-01-01
 
 ### Modifié
 

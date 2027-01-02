@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a7bf0d2e6ba463d837a2437369664466a7cbb06e566139e23da8c7ae0132779 -->
+<!-- phil-dev source-sha256=8db0d0f318fadaa8870bb44aa64f6d6e98852d6481e9180b1d40bc18a6988a38 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `tilttek/deck-builder` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2027-01-01
 
 ### Ajouté
 
